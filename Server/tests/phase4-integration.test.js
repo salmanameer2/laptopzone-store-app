@@ -79,6 +79,8 @@ if (!testUri) {
     dellId: null,
     draftId: null,
     logitechId: null,
+    lenovoId: null,
+    hpSaleId: null,
     productInquiryId: null,
     wholesaleInquiryId: null,
   };
@@ -394,6 +396,48 @@ if (!testUri) {
     assert.equal(logitech.status, 201);
     state.logitechId = logitech.json.data.id;
 
+    // Active sale: retail 300,000 but on sale for 200,000 with no date window,
+    // so it must filter/sort by 200,000.
+    const lenovo = await request(baseUrl, "/api/products", {
+      method: "POST",
+      token: adminToken,
+      body: productBody({
+        name: "Lenovo ThinkPad E14",
+        slug: "lenovo-thinkpad-e14",
+        sku: "INT-LENOVO-E14",
+        brand: "Lenovo",
+        retailPrice: 300000,
+        wholesalePrice: 280000,
+        salePrice: 200000,
+        featured: false,
+        inventory: { quantity: 5, lowStockThreshold: 2 },
+      }),
+    });
+    assert.equal(lenovo.status, 201);
+    state.lenovoId = lenovo.json.data.id;
+
+    // Expired sale: retail 180,000, sale 120,000 ended months ago, so it must
+    // filter/sort by the retail price again.
+    const hpSale = await request(baseUrl, "/api/products", {
+      method: "POST",
+      token: adminToken,
+      body: productBody({
+        name: "HP ProBook 450",
+        slug: "hp-probook-450",
+        sku: "INT-HP-450",
+        brand: "HP",
+        retailPrice: 180000,
+        wholesalePrice: 165000,
+        salePrice: 120000,
+        saleStartDate: "2026-01-01T00:00:00.000Z",
+        saleEndDate: "2026-01-31T00:00:00.000Z",
+        featured: false,
+        inventory: { quantity: 0, lowStockThreshold: 2 },
+      }),
+    });
+    assert.equal(hpSale.status, 201);
+    state.hpSaleId = hpSale.json.data.id;
+
     // At least one image is required for Active products.
     const activeWithoutImage = await request(baseUrl, "/api/products", {
       method: "POST",
@@ -450,7 +494,7 @@ if (!testUri) {
     // Public list excludes drafts and wholesale prices.
     const list = await request(baseUrl, "/api/products");
     assert.equal(list.status, 200);
-    assert.equal(list.json.pagination.total, 3);
+    assert.equal(list.json.pagination.total, 5);
     assert.equal(list.json.pagination.page, 1);
     assert.equal(list.json.pagination.limit, 12);
     assert.equal(list.json.pagination.totalPages, 1);
@@ -467,19 +511,25 @@ if (!testUri) {
 
     // Filtering and sorting.
     const expectations = [
-      ["type=Laptop", 2],
+      ["type=Laptop", 4],
       ["type=Accessory", 1],
       ["category=accessories", 1],
       ["brand=asus", 1],
       ["condition=Used", 1],
-      ["condition=New", 2],
+      ["condition=New", 4],
       ["featured=true", 1],
-      ["minPrice=200000&maxPrice=260000", 1],
+      ["minPrice=200000&maxPrice=260000", 2],
+      // Only the on-sale Lenovo (effective 200,000) falls inside this range;
+      // its retail price of 300,000 would have matched nothing before. The
+      // expired HP sale (retail 180,000) is outside the lower bound.
+      ["minPrice=190000&maxPrice=210000", 1],
+      // The expired HP sale falls back to its 180,000 retail price.
+      ["minPrice=180000&maxPrice=180000", 1],
       ["search=latitude", 1],
       ["search=ROG%20Strix", 1],
-      ["inStock=true", 2],
-      ["inStock=false", 1],
-      ["status=Draft", 3],
+      ["inStock=true", 3],
+      ["inStock=false", 2],
+      ["status=Draft", 5],
     ];
 
     for (const [query, expectedTotal] of expectations) {
@@ -501,7 +551,13 @@ if (!testUri) {
     );
     assert.deepEqual(
       sortedAsc.json.data.map((product) => product.slug),
-      ["logitech-mx-keys", "dell-latitude-5540", "asus-rog-strix-g16"],
+      [
+        "logitech-mx-keys",
+        "dell-latitude-5540",
+        "hp-probook-450",
+        "lenovo-thinkpad-e14",
+        "asus-rog-strix-g16",
+      ],
     );
 
     const sortedDesc = await request(
@@ -510,13 +566,28 @@ if (!testUri) {
     );
     assert.deepEqual(
       sortedDesc.json.data.map((product) => product.slug),
-      ["asus-rog-strix-g16", "dell-latitude-5540"],
+      ["asus-rog-strix-g16", "lenovo-thinkpad-e14"],
     );
-    assert.equal(sortedDesc.json.pagination.totalPages, 2);
+    assert.equal(sortedDesc.json.pagination.totalPages, 3);
 
     const page2 = await request(baseUrl, "/api/products?limit=2&page=2");
-    assert.equal(page2.json.data.length, 1);
+    assert.equal(page2.json.data.length, 2);
     assert.equal(page2.json.pagination.page, 2);
+
+    // Price filtering, effective-price sorting, and pagination combine:
+    // matching effective prices are ROG (250k), Lenovo (200k), HP (180k), so
+    // descending page 2 with limit 1 is Lenovo.
+    const filteredSortedPage = await request(
+      baseUrl,
+      "/api/products?minPrice=180000&maxPrice=250000&sort=price_desc&limit=1&page=2",
+    );
+    assert.equal(filteredSortedPage.status, 200);
+    assert.equal(filteredSortedPage.json.pagination.total, 3);
+    assert.equal(filteredSortedPage.json.data.length, 1);
+    assert.equal(
+      filteredSortedPage.json.data[0].slug,
+      "lenovo-thinkpad-e14",
+    );
 
     const regexLiteral = await request(baseUrl, "/api/products?search=.*");
     assert.equal(regexLiteral.status, 200);
@@ -527,7 +598,7 @@ if (!testUri) {
     const gamingCategory = categories.json.data.find(
       (category) => category.slug === "gaming-laptops",
     );
-    assert.equal(gamingCategory.productCount, 2);
+    assert.equal(gamingCategory.productCount, 4);
     const accessoriesCategory = categories.json.data.find(
       (category) => category.slug === "accessories",
     );
@@ -729,10 +800,10 @@ if (!testUri) {
       "/api/inventory?stockStatus=out_of_stock",
       { token: adminToken },
     );
-    assert.equal(outOfStockList.json.pagination.total, 2);
+    assert.equal(outOfStockList.json.pagination.total, 3);
     assert.deepEqual(
       outOfStockList.json.data.map((item) => item.product.id).sort(),
-      [state.dellId, state.draftId].sort(),
+      [state.dellId, state.draftId, state.hpSaleId].sort(),
     );
     assert.ok(
       outOfStockList.json.data.every((item) => item.isOutOfStock === true),
@@ -766,7 +837,7 @@ if (!testUri) {
       "/api/inventory?stockStatus=out_of_stock",
       { token: adminToken },
     );
-    assert.equal(outAfterZero.json.pagination.total, 3);
+    assert.equal(outAfterZero.json.pagination.total, 4);
 
     const restore = await request(baseUrl, `/api/inventory/${state.rogId}`, {
       method: "PATCH",
@@ -781,10 +852,10 @@ if (!testUri) {
       "/api/inventory?stockStatus=in_stock&sort=quantity_desc",
       { token: adminToken },
     );
-    assert.equal(inStockList.json.pagination.total, 2);
+    assert.equal(inStockList.json.pagination.total, 3);
     assert.deepEqual(
       inStockList.json.data.map((item) => item.product.id),
-      [state.rogId, state.logitechId],
+      [state.rogId, state.logitechId, state.lenovoId],
     );
 
     // Search joins product fields (name, SKU, brand).
@@ -1116,7 +1187,8 @@ if (!testUri) {
     });
     assert.equal(deleteAgain.status, 404);
 
-    // Category still blocked because Draft and Dell products remain.
+    // Category still blocked because Draft, Dell, Logitech, Lenovo and HP
+    // products remain.
     const stillBlocked = await request(
       baseUrl,
       `/api/categories/${state.gamingCategoryId}`,
@@ -1124,7 +1196,13 @@ if (!testUri) {
     );
     assert.equal(stillBlocked.status, 409);
 
-    for (const id of [state.draftId, state.dellId, state.logitechId]) {
+    for (const id of [
+      state.draftId,
+      state.dellId,
+      state.logitechId,
+      state.lenovoId,
+      state.hpSaleId,
+    ]) {
       const deleted = await request(baseUrl, `/api/products/${id}`, {
         method: "DELETE",
         token: adminToken,

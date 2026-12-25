@@ -96,8 +96,8 @@ export const EMPTY_PRODUCT_FORM = {
 
 /** Brand colours used by the dashboard charts (hex for SVG/inline styles). */
 export const CHART_COLORS = {
-  brand: "#1D5BF0",
-  violet: "#692FFF",
+  brand: "#776654",
+  violet: "#5B6472",
   emerald: "#10B981",
   amber: "#F59E0B",
   rose: "#F43F5E",

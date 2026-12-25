@@ -77,7 +77,7 @@ const INITIAL_FILTERS = {
 };
 
 const CARD =
-  "rounded-2xl border border-line bg-white shadow-[0_2px_14px_rgba(15,23,42,0.04)]";
+  "rounded-2xl border border-line bg-white shadow-subtle";
 
 /**
  * Product management: server-side search, filters, sorting and pagination.

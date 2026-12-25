@@ -38,8 +38,11 @@ const SLUG_MAX_LENGTH = 200;
 const PRODUCT_SORT_OPTIONS = Object.freeze({
   newest: Object.freeze({ createdAt: -1, _id: -1 }),
   oldest: Object.freeze({ createdAt: 1, _id: 1 }),
-  price_asc: Object.freeze({ retailPrice: 1, _id: 1 }),
-  price_desc: Object.freeze({ retailPrice: -1, _id: 1 }),
+  // Price sorting uses the effective selling price: the active sale price
+  // when a promotion is live, otherwise the retail price. The field only
+  // exists after the aggregation pipeline adds it (see productService).
+  price_asc: Object.freeze({ effectivePrice: 1, _id: 1 }),
+  price_desc: Object.freeze({ effectivePrice: -1, _id: 1 }),
   name_asc: Object.freeze({ name: 1, _id: 1 }),
   name_desc: Object.freeze({ name: -1, _id: 1 }),
   featured: Object.freeze({

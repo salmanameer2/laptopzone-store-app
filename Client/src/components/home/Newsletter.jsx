@@ -4,7 +4,7 @@ import { CheckCircle2, Heart, Mail, Send } from "lucide-react";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Dark indigo newsletter band with an email capture form (UI only in
+ * Dark graphite newsletter band with an email capture form (UI only in
  * Phase 1 — no data is sent or stored until the backend is connected).
  */
 export default function Newsletter() {
@@ -32,7 +32,7 @@ export default function Newsletter() {
   return (
     <section
       aria-labelledby="newsletter-heading"
-      className="relative isolate overflow-hidden bg-linear-to-br from-newsletter via-[#241e3d] to-newsletter-dark text-white"
+      className="relative isolate overflow-hidden bg-linear-to-br from-newsletter via-charcoal to-newsletter-dark text-white"
     >
       {/* Ambient glows */}
       <div
@@ -47,7 +47,7 @@ export default function Newsletter() {
       <div className="container-x relative py-11 sm:py-12 lg:py-14">
         <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
           <div>
-            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-[#b9adff] sm:text-[11px]">
+            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-champagne sm:text-[11px]">
               Stay Updated
             </p>
             <h2
@@ -75,7 +75,7 @@ export default function Newsletter() {
                 className={`flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-[0_16px_40px_-18px_rgba(0,0,0,0.65)] ring-2 transition-colors ${
                   status === "error"
                     ? "ring-danger/70"
-                    : "ring-transparent focus-within:ring-[#8f7bff]/60"
+                    : "ring-transparent focus-within:ring-brand/60"
                 }`}
               >
                 <Mail
@@ -97,7 +97,7 @@ export default function Newsletter() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-violet px-4 text-[12px] font-bold text-white transition-all duration-200 hover:bg-violet-dark active:scale-[0.97] sm:px-5"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-bold text-white transition-all duration-200 hover:bg-brand-dark active:scale-[0.97] sm:px-5"
                 >
                   Subscribe
                   <Send className="size-3.5" aria-hidden="true" />
@@ -110,12 +110,12 @@ export default function Newsletter() {
                 className="min-h-[22px] pt-2"
               >
                 {status === "error" && (
-                  <p className="text-[11.5px] font-medium text-[#ffb4b4]">
+                  <p className="text-[11.5px] font-medium text-rose-200">
                     Please enter a valid email address, e.g. you@example.com.
                   </p>
                 )}
                 {status === "success" && (
-                  <p className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#9ff0c0]">
+                  <p className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-emerald-200">
                     <CheckCircle2 className="size-3.5" aria-hidden="true" />
                     You&apos;re subscribed! Watch your inbox for our best
                     deals.
@@ -158,7 +158,7 @@ export default function Newsletter() {
                   Tomorrow
                 </span>
                 <Heart
-                  className="mx-auto mt-1.5 size-5 rotate-[8deg] text-[#ff8fb1]"
+                  className="mx-auto mt-1.5 size-5 rotate-[8deg] text-rose-300"
                   strokeWidth={1.8}
                 />
               </div>

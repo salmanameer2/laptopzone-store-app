@@ -181,7 +181,7 @@ behavior.
 
 ## Tests
 
-`npm test` currently runs **57 Vitest tests across 11 files**:
+`npm test` currently runs **73 Vitest tests across 14 files**:
 
 - `src/services/uploadService.test.js` — validation, signature checks, XHR
   progress, error/timeout/abort mapping, cleanup calls, and rejection of
@@ -205,6 +205,9 @@ behavior.
 - `src/components/products/ProductCard.test.jsx` — active sale and regular
   price display, discount/badges/highlights, honest stock label, and WhatsApp
   link.
+- `src/components/products/ProductListing.test.jsx` — effective-price filter (`minPrice`/
+  `maxPrice`), low/high price sort, search/category filters, and pagination
+  reset behaviour through the shared storefront listing component.
 - `src/components/home/Hero.test.jsx` — original static hero copy, image,
   CTAs, trust items, and no hero configuration API call.
 - `src/components/home/FeaturedProducts.test.jsx` — empty, error/retry, and

@@ -22,7 +22,7 @@ export default function NotFound() {
   });
 
   return (
-    <section className="relative isolate overflow-hidden bg-linear-to-b from-hero via-[#F5F8FF] to-white">
+    <section className="relative isolate overflow-hidden bg-linear-to-b from-hero via-surface to-white">
       <div
         className="pointer-events-none absolute -left-24 top-8 size-72 rounded-full bg-brand/10 blur-3xl"
         aria-hidden="true"
@@ -33,7 +33,7 @@ export default function NotFound() {
       />
 
       <div className="container-x relative flex flex-col items-center py-16 text-center sm:py-24">
-        <p className="bg-linear-to-r from-brand via-[#4650f5] to-violet bg-clip-text pb-2 text-[104px] font-extrabold leading-none tracking-[-0.07em] text-transparent sm:text-[148px]">
+        <p className="bg-linear-to-r from-brand via-ink-700 to-violet bg-clip-text pb-2 text-[104px] font-extrabold leading-none tracking-[-0.07em] text-transparent sm:text-[148px]">
           404
         </p>
         <span className="-mt-3 grid size-14 place-items-center rounded-2xl border border-white bg-white text-brand shadow-card sm:-mt-4 sm:size-16">

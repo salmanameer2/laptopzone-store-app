@@ -105,7 +105,7 @@ export default function Header() {
 
             <Link
               to="/laptops"
-              className="ml-1 hidden h-10 items-center gap-1.5 rounded-full bg-dark px-5 text-[12.5px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(13,21,34,0.7)] transition-all duration-200 hover:bg-navy active:scale-[0.98] sm:inline-flex"
+              className="ml-1 hidden h-10 items-center gap-1.5 rounded-full bg-dark px-5 text-[12.5px] font-bold text-white shadow-cta transition-all duration-200 hover:bg-navy active:scale-[0.98] sm:inline-flex"
             >
               Shop Now
               <ArrowRight className="size-3.5" aria-hidden="true" />

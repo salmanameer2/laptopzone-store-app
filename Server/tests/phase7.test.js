@@ -621,17 +621,16 @@ test("GET /api/products/featured gracefully returns an empty list and validates 
 
 test("admin product listing supports featured, badge, onSale, and status filters", async () => {
   let seenFilter;
-  const capture = {};
 
   await withAdminAuth(
     Admin,
     [
       [
         Product,
-        "find",
-        (filter) => {
-          seenFilter = filter;
-          return mockQuery([], capture);
+        "aggregate",
+        (pipeline) => {
+          seenFilter = pipeline[0].$match;
+          return { exec: async () => [] };
         },
       ],
       [Product, "countDocuments", async () => 0],
@@ -658,10 +657,10 @@ test("admin product listing supports featured, badge, onSale, and status filters
     [
       [
         Product,
-        "find",
-        (filter) => {
-          seenFilter = filter;
-          return mockQuery([], capture);
+        "aggregate",
+        (pipeline) => {
+          seenFilter = pipeline[0].$match;
+          return { exec: async () => [] };
         },
       ],
       [Product, "countDocuments", async () => 0],

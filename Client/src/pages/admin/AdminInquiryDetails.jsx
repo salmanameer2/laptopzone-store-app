@@ -42,7 +42,7 @@ import { INQUIRY_STATUS_OPTIONS } from "../../utils/adminConfig";
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)] sm:p-6";
+  "rounded-2xl border border-line bg-white p-5 shadow-subtle sm:p-6";
 
 const STATUS_BUTTONS = {
   new: {

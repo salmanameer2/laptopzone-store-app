@@ -38,6 +38,7 @@ const FILTER_KEYS = [
   "stock",
   "sale",
   "badge",
+  "featured",
   "page",
 ];
 
@@ -111,6 +112,8 @@ export default function ProductListing({
   const onSale = searchParams.get("sale") === "on";
   const rawBadge = searchParams.get("badge") ?? "";
   const badge = PRODUCT_BADGES.includes(rawBadge) ? rawBadge : "";
+
+  const featured = searchParams.get("featured") === "true";
 
   const rawSort = searchParams.get("sort") ?? "";
   const sort = SORT_VALUES.has(rawSort) ? rawSort : "featured";
@@ -242,6 +245,7 @@ export default function ProductListing({
       inStock: inStock ? true : undefined,
       onSale: onSale ? true : undefined,
       badge: badge || undefined,
+      featured: featured ? true : undefined,
       sort,
       page: requestedPage,
       limit: pageSize,
@@ -302,6 +306,7 @@ export default function ProductListing({
     inStock,
     onSale,
     badge,
+    featured,
     sort,
     requestedPage,
     pageSize,
@@ -465,6 +470,13 @@ export default function ProductListing({
       onRemove: () => updateParams({ badge: null }),
     });
   }
+  if (featured) {
+    activeChips.push({
+      key: "featured",
+      label: "Featured only",
+      onRemove: () => updateParams({ featured: null }),
+    });
+  }
 
   const filterProps = {
     q: rawQ,
@@ -514,7 +526,7 @@ export default function ProductListing({
                 onClick={() => handleQuickFilter(option.value)}
                 className={`h-10 shrink-0 rounded-full px-5 text-[12px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 ${
                   active
-                    ? "bg-dark text-white shadow-[0_10px_22px_-12px_rgba(13,21,34,0.85)]"
+                    ? "bg-dark text-white shadow-cta"
                     : "border border-line bg-white text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
                 }`}
               >

@@ -2,7 +2,8 @@
 
 /* ------------------------------------------------------------------
    Laptop Zone design tokens (Tailwind CSS v4 — CSS-first config)
-   Colours, fonts and shadows are derived from the design reference.
+   Palette extracted from the hero image: cool platinum/mist surfaces,
+   graphite/charcoal ink and a muted warm-stone (bronze) accent.
 ------------------------------------------------------------------- */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
@@ -10,46 +11,53 @@
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-script: "Caveat", "Segoe Script", "Bradley Hand", cursive;
 
-  /* Text and neutrals */
-  --color-ink: #0f172a;
-  --color-ink-900: #111827;
-  --color-ink-800: #1e293b;
-  --color-ink-700: #334155;
-  --color-ink-600: #475569;
-  --color-ink-500: #64748b;
-  --color-ink-400: #94a3b8;
+  /* Text and neutrals — graphite / charcoal */
+  --color-ink: #1f2227;
+  --color-ink-900: #15171b;
+  --color-ink-800: #262a30;
+  --color-ink-700: #363b43;
+  --color-ink-600: #4d535d;
+  --color-ink-500: #69707b;
+  --color-ink-400: #949aa5;
 
-  /* Brand */
-  --color-navy: #111c2e;
-  --color-dark: #0d1522;
-  --color-brand: #1d5bf0;
-  --color-brand-dark: #1648c7;
-  --color-brand-light: #eaf0ff;
-  --color-violet: #692fff;
-  --color-violet-dark: #5522e0;
+  /* Brand — muted warm stone from the metallic reflections */
+  --color-navy: #24272c;
+  --color-dark: #14161a;
+  --color-graphite: #1d1f24;
+  --color-charcoal: #2a2e35;
+  --color-brand: #776654;
+  --color-brand-dark: #5f5040;
+  --color-brand-light: #f1ede7;
+  --color-bronze: #a58a67;
+  --color-champagne: #d9c7ad;
+  --color-violet: #5b6472;
+  --color-violet-dark: #474e5a;
 
-  /* Surfaces */
-  --color-hero: #eef2fe;
-  --color-hero-2: #e2ebfd;
-  --color-surface: #f6f8fb;
-  --color-surface-2: #f8fafc;
-  --color-line: #e8ecf3;
+  /* Surfaces — cool platinum / mist */
+  --color-hero: #eceef1;
+  --color-hero-2: #dfe2e7;
+  --color-surface: #f3f4f6;
+  --color-surface-2: #e9eaee;
+  --color-line: #dfe1e6;
 
   /* Accents */
-  --color-gold: #f5b301;
-  --color-promo: #0e0e17;
-  --color-newsletter: #2a2340;
-  --color-newsletter-dark: #191627;
+  --color-gold: #c9a25a;
+  --color-promo: #17191d;
+  --color-newsletter: #26292f;
+  --color-newsletter-dark: #121418;
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #1da851;
   --color-success: #16a34a;
   --color-warning: #f59e0b;
   --color-danger: #ef4444;
 
-  /* Shadows */
-  --shadow-card: 0 10px 30px -12px rgb(15 23 42 / 0.18);
-  --shadow-soft: 0 4px 20px -8px rgb(15 23 42 / 0.12);
-  --shadow-hero: 0 30px 60px -30px rgb(15 23 42 / 0.35);
+  /* Shadows — graphite-tinted */
+  --shadow-card: 0 16px 40px -16px rgb(20 22 26 / 0.24);
+  --shadow-soft: 0 4px 20px -8px rgb(20 22 26 / 0.14);
+  --shadow-subtle: 0 2px 14px rgb(20 22 26 / 0.05);
+  --shadow-hero: 0 34px 70px -34px rgb(20 22 26 / 0.45);
+  --shadow-cta: 0 10px 24px -12px rgb(20 22 26 / 0.6);
+  --shadow-cta-brand: 0 10px 24px -12px rgb(119 102 84 / 0.65);
 }
 
 /* ------------------------------------------------------------------
@@ -78,6 +86,90 @@ body {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+textarea {
+  accent-color: var(--color-brand);
+}
+
+/* ------------------------------------------------------------------
+   Home hero — the hero redesign artwork is a 16:9 image applied as a
+   CSS background. "cover" preserves its proportions and bottom anchoring
+   keeps the laptop showcase intact vertically. On narrow portrait
+   screens the horizontal focal point shifts toward the hinge so both
+   displays stay in frame.
+------------------------------------------------------------------- */
+.hero-stage {
+  min-height: 700px;
+  background-color: var(--color-graphite);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 60% center;
+}
+
+.hero-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(12 14 18 / 0.97) 0%,
+      rgb(12 14 18 / 0.95) 34%,
+      rgb(12 14 18 / 0.9) 52%,
+      rgb(12 14 18 / 0.76) 66%,
+      rgb(12 14 18 / 0.44) 78%,
+      rgb(12 14 18 / 0.14) 88%,
+      rgb(12 14 18 / 0) 96%
+    ),
+    linear-gradient(90deg, rgb(12 14 18 / 0.3) 0%, rgb(12 14 18 / 0) 60%);
+}
+
+@media (min-width: 640px) {
+  .hero-stage {
+    min-height: 760px;
+    background-position: 63% bottom;
+  }
+
+  .hero-scrim {
+    background:
+      linear-gradient(
+        180deg,
+        rgb(12 14 18 / 0.96) 0%,
+        rgb(12 14 18 / 0.94) 38%,
+        rgb(12 14 18 / 0.88) 54%,
+        rgb(12 14 18 / 0.76) 67%,
+        rgb(12 14 18 / 0.5) 78%,
+        rgb(12 14 18 / 0.2) 88%,
+        rgb(12 14 18 / 0) 96%
+      ),
+      linear-gradient(90deg, rgb(12 14 18 / 0.28) 0%, rgb(12 14 18 / 0) 65%);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-stage {
+    min-height: clamp(720px, 56vw, 900px);
+    background-position: 57% bottom;
+  }
+}
+
+/* Wide desktop: copy sits in a left-hand scrim so the silver laptop and
+   display on the right stay bright and unobstructed. */
+@media (min-width: 1280px) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(12 14 18 / 0.98) 0%,
+        rgb(12 14 18 / 0.96) 26%,
+        rgb(12 14 18 / 0.9) 36%,
+        rgb(12 14 18 / 0.74) 44%,
+        rgb(12 14 18 / 0.44) 52%,
+        rgb(12 14 18 / 0.16) 60%,
+        rgb(12 14 18 / 0) 68%
+      ),
+      linear-gradient(rgb(12 14 18 / 0.05), rgb(12 14 18 / 0.05));
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -124,7 +216,7 @@ a {
 }
 
 .icon-btn:focus-visible {
-  outline: 2px solid rgb(29 91 240 / 0.45);
+  outline: 2px solid rgb(119 102 84 / 0.45);
   outline-offset: 2px;
 }
 
@@ -147,7 +239,7 @@ a {
 .field:focus {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 4px rgb(29 91 240 / 0.1);
+  box-shadow: 0 0 0 4px rgb(119 102 84 / 0.14);
 }
 
 .field-label {
@@ -269,6 +361,73 @@ a {
 
 .delay-500 {
   animation-delay: 500ms;
+}
+
+/* ------------------------------------------------------------------
+   Featured products Swiper carousel
+------------------------------------------------------------------- */
+.featured-swiper {
+  padding-bottom: 2.5rem; /* room for the pagination dots */
+}
+
+.featured-swiper .swiper-wrapper {
+  align-items: stretch;
+}
+
+.featured-swiper .swiper-slide {
+  height: auto;
+}
+
+/* Pagination dots — Swiper injects these with the custom classes below. */
+.featured-bullet {
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--color-line);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.featured-bullet:hover {
+  background: var(--color-ink-400);
+}
+
+.featured-bullet-active,
+.featured-bullet-active:hover {
+  width: 22px;
+  background: var(--color-brand);
+}
+
+/* Prev / next arrows — themed copies of Swiper's auto-rendered buttons. */
+.featured-swiper .swiper-button-prev,
+.featured-swiper .swiper-button-next {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-600);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.featured-swiper .swiper-button-prev:hover,
+.featured-swiper .swiper-button-next:hover {
+  border-color: rgb(119 102 84 / 0.35);
+  color: var(--color-brand);
+  box-shadow: var(--shadow-card);
+}
+
+.featured-swiper .swiper-button-prev:focus-visible,
+.featured-swiper .swiper-button-next:focus-visible {
+  outline: 2px solid rgb(119 102 84 / 0.45);
+  outline-offset: 2px;
+}
+
+.featured-swiper .swiper-button-prev.swiper-button-disabled,
+.featured-swiper .swiper-button-next.swiper-button-disabled {
+  opacity: 0.4;
 }
 
 @media (prefers-reduced-motion: reduce) {

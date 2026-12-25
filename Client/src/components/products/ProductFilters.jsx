@@ -77,7 +77,7 @@ export default function ProductFilters({
   onClearAll,
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_2px_14px_rgba(15,23,42,0.04)] sm:p-5">
+    <div className="rounded-2xl border border-line bg-white p-4 shadow-subtle sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="inline-flex items-center gap-2 text-[13px] font-extrabold tracking-[-0.01em] text-ink">
           <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />

@@ -47,9 +47,11 @@ import {
   PRODUCT_BADGES,
   SPEC_GROUPS,
 } from "../../utils/constants";
+import { formatPKR } from "../../utils/format";
+import { computePromotionState } from "../../utils/promotions";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)] sm:p-6";
+  "rounded-2xl border border-line bg-white p-5 shadow-subtle sm:p-6";
 
 const MAX_STOCK = 10000000;
 const MAX_ADDITIONAL_SPECS = 30;
@@ -82,6 +84,18 @@ function fromDateTimeLocal(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
+}
+
+function formatDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 const FIELD_IDS = {
@@ -733,22 +747,18 @@ function ProductForm({
 
   const errorCount = Object.values(errors).filter(Boolean).length;
   const additionalCount = values.additional.length;
-  const salePriceNumber = Number(values.salePrice);
-  const retailPriceNumber = Number(values.price);
   const hasPromotionFields = Boolean(
     String(values.salePrice ?? "").trim() ||
       values.saleStartDate ||
       values.saleEndDate,
   );
-  const salePreviewPercent =
-    String(values.salePrice ?? "").trim() &&
-    Number.isFinite(salePriceNumber) &&
-    salePriceNumber > 0 &&
-    Number.isFinite(retailPriceNumber) &&
-    retailPriceNumber > 0 &&
-    salePriceNumber < retailPriceNumber
-      ? Math.round(((retailPriceNumber - salePriceNumber) / retailPriceNumber) * 100)
-      : null;
+  // Live promotion window feedback (mirrors the backend's computeSaleState).
+  const promotion = computePromotionState({
+    salePrice: values.salePrice,
+    retailPrice: values.price,
+    saleStartDate: values.saleStartDate,
+    saleEndDate: values.saleEndDate,
+  });
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -1435,12 +1445,44 @@ function ProductForm({
                     </FormField>
                   </div>
 
-                  {salePreviewPercent != null && (
-                    <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">
-                      Customers will see a {salePreviewPercent}% discount while
-                      this sale is within its active window. Expired or
-                      future-dated sales automatically show the regular price.
-                    </p>
+                  {promotion.state !== "none" && (
+                    <div
+                      role="status"
+                      className={`rounded-lg px-3 py-2 text-[11px] font-semibold ${
+                        promotion.state === "active"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {promotion.state === "active" && (
+                        <>
+                          Live on the website now — customers see{" "}
+                          {formatPKR(promotion.price)} (a {promotion.discountPercent}
+                          % discount) with the regular {formatPKR(promotion.retail)}{" "}
+                          price struck through.
+                        </>
+                      )}
+                      {promotion.state === "scheduled" && (
+                        <>
+                          Scheduled — the sale starts{" "}
+                          {formatDateTime(promotion.startTime)}. Customers see
+                          the regular retail price until then.
+                        </>
+                      )}
+                      {promotion.state === "expired" && (
+                        <>
+                          Expired — the sale ended{" "}
+                          {formatDateTime(promotion.endTime)}. Customers
+                          currently see the regular retail price.
+                        </>
+                      )}
+                      {promotion.state === "invalid" && (
+                        <>
+                          Set the sale price below the retail price for the
+                          sale to appear on the website.
+                        </>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

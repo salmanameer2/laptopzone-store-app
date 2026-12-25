@@ -831,7 +831,7 @@ export default function ProductImagePicker({
                   aria-label={`${selected ? "Remove" : "Select"} ${image.label}`}
                   className={`group relative block w-full overflow-hidden rounded-xl border-2 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-40 ${
                     selected
-                      ? "border-brand shadow-[0_8px_20px_-10px_rgba(29,91,240,0.6)]"
+                      ? "border-brand shadow-cta-brand"
                       : "border-transparent hover:border-brand/30"
                   }`}
                 >

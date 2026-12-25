@@ -51,6 +51,7 @@ describe("ProductCard", () => {
     expect(text).toContain("250,000");
     expect(text).toContain("-20%");
     expect(text).toContain("Save 20% — limited-time sale");
+    expect(text).toContain("Featured");
     expect(text).toContain("Hot Deal");
     expect(text).toContain("New Arrival");
     expect(text).not.toContain("Arbitrary Badge");
@@ -91,5 +92,16 @@ describe("ProductCard", () => {
     );
     expect(text).toContain("Confirm availability on WhatsApp");
     expect(container.querySelector("s")).toBeNull();
+  });
+
+  it("shows the Featured badge only when the product is marked as featured", () => {
+    const featured = normalizePublicProduct({ ...BASE_RAW });
+    const regular = normalizePublicProduct({ ...BASE_RAW, featured: false });
+
+    const featuredCard = renderCard(featured);
+    expect(featuredCard.container.textContent).toContain("Featured");
+
+    const regularCard = renderCard(regular);
+    expect(regularCard.container.textContent).not.toContain("Featured");
   });
 });

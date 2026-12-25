@@ -50,7 +50,7 @@ import {
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)]";
+  "rounded-2xl border border-line bg-white p-5 shadow-subtle";
 
 const MAX_STOCK = 10000000;
 

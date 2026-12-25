@@ -46,7 +46,7 @@ export default function DonutChart({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#EEF2F8"
+            stroke="var(--color-surface-2)"
             strokeWidth={thickness}
           />
           <g

@@ -26,6 +26,11 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Inventory = require("../models/Inventory");
 const Inquiry = require("../models/Inquiry");
+const { computeSaleState } = require("../utils/serializers");
+const {
+  buildEffectivePriceExpression,
+  buildSaleActiveCondition,
+} = require("../utils/saleExpressions");
 
 let httpServer;
 let baseUrl;
@@ -628,10 +633,11 @@ test("Public product list and detail never expose wholesalePrice", async () => {
     [
       [
         Product,
-        "find",
-        (filter) => {
-          listCapture.filter = filter;
-          return mockQuery([productDoc()], listCapture);
+        "aggregate",
+        (pipeline) => {
+          listCapture.pipeline = pipeline;
+          listCapture.filter = pipeline[0].$match;
+          return { exec: async () => [productDoc()] };
         },
       ],
       [Product, "countDocuments", async () => 1],
@@ -669,7 +675,12 @@ test("Public product list and detail never expose wholesalePrice", async () => {
       });
       assert.ok(!list.text.includes("wholesalePrice"));
       assert.ok(!list.text.includes("230000"));
-      assert.ok(!listCapture.select[0].includes("wholesalePrice"));
+      const listProject = listCapture.pipeline.find(
+        (stage) => stage.$project,
+      ).$project;
+      assert.equal("wholesalePrice" in listProject, false);
+      assert.equal("status" in listProject, false);
+      assert.ok(listCapture.pipeline.some((stage) => stage.$lookup));
 
       const detail = await request(
         baseUrl,
@@ -774,8 +785,7 @@ test("GET /api/products/featured returns only featured public products", async (
 });
 
 test("GET /api/products applies allowlisted filters, sorting, and pagination", async () => {
-  const findCapture = {};
-  const productFindFilter = { captured: false };
+  const pipelineCapture = {};
   let categoryResolvedSlug;
   let countFilter;
   let distinctFilter;
@@ -800,11 +810,10 @@ test("GET /api/products applies allowlisted filters, sorting, and pagination", a
       ],
       [
         Product,
-        "find",
-        (filter) => {
-          productFindFilter.captured = true;
-          productFindFilter.value = filter;
-          return mockQuery([productDoc()], findCapture);
+        "aggregate",
+        (pipeline) => {
+          pipelineCapture.pipeline = pipeline;
+          return { exec: async () => [productDoc()] };
         },
       ],
       [
@@ -837,18 +846,24 @@ test("GET /api/products applies allowlisted filters, sorting, and pagination", a
     field: "product",
     filter: { quantity: { $gt: 0 } },
   });
-  assert.deepEqual(findCapture.skip, [10]);
-  assert.deepEqual(findCapture.limit, [10]);
-  assert.deepEqual(findCapture.sort, [{ retailPrice: 1, _id: 1 }]);
 
-  const filter = productFindFilter.value;
+  const pipeline = pipelineCapture.pipeline;
+  const filter = pipeline[0].$match;
   assert.equal(filter.status, "Active");
   assert.equal(String(filter.category), String(CATEGORY_ID));
   assert.equal(filter.condition, "Used");
   assert.equal(filter.type, "Laptop");
   assert.equal(filter.featured, true);
   assert.deepEqual(filter._id, { $in: [PRODUCT_ID] });
-  assert.deepEqual(filter.retailPrice, { $gte: 1000, $lte: 5000 });
+  // Price bounds moved from filter.retailPrice into $expr on effectivePrice.
+  assert.equal("retailPrice" in filter, false);
+  assertValidAggregationExpression(filter.$expr);
+  const priceBounds = filter.$expr.$and;
+  assert.equal(priceBounds.length, 2);
+  assert.ok(priceBounds[0].$gte[0].$cond, "min bound uses a $cond expression");
+  assert.equal(priceBounds[0].$gte[1], 1000);
+  assert.ok(priceBounds[1].$lte[0].$cond, "max bound uses a $cond expression");
+  assert.equal(priceBounds[1].$lte[1], 5000);
   assert.ok(filter.brand.test("ASUS"));
   assert.ok(filter.brand.test("asus"));
   assert.ok(!filter.brand.test("ASUS ROG"));
@@ -856,10 +871,22 @@ test("GET /api/products applies allowlisted filters, sorting, and pagination", a
   assert.ok(filter.$or[0].name.test("ROG (16)"));
   assert.ok(!filter.$or[0].name.test("ROG 16"));
   assert.deepEqual(countFilter, filter);
+
+  // price_asc adds the effective price field, sorts by it, then paginates.
+  const addFields = pipeline.find((stage) => stage.$addFields);
+  assert.ok(addFields.$addFields.effectivePrice.$cond);
+  const sortStage = pipeline.find((stage) => stage.$sort);
+  assert.deepEqual(sortStage.$sort, { effectivePrice: 1, _id: 1 });
+  const skipStage = pipeline.find((stage) => stage.$skip);
+  const limitStage = pipeline.find((stage) => stage.$limit);
+  assert.deepEqual(skipStage.$skip, 10);
+  assert.deepEqual(limitStage.$limit, 10);
+  assert.ok(pipeline.some((stage) => stage.$lookup));
+  assert.ok(pipeline.some((stage) => stage.$unwind));
+  assert.ok(pipeline.some((stage) => stage.$project));
 });
 
 test("GET /api/products search escapes regex and inStock=false uses $nin", async () => {
-  const capture = {};
   let filterSeen;
 
   await withPatches(
@@ -867,10 +894,10 @@ test("GET /api/products search escapes regex and inStock=false uses $nin", async
       [Inventory, "distinct", async () => [PRODUCT_ID]],
       [
         Product,
-        "find",
-        (filter) => {
-          filterSeen = filter;
-          return mockQuery([], capture);
+        "aggregate",
+        (pipeline) => {
+          filterSeen = pipeline[0].$match;
+          return { exec: async () => [] };
         },
       ],
       [Product, "countDocuments", async () => 0],
@@ -904,10 +931,10 @@ test("GET /api/products returns an empty page when the category slug does not ex
       [Category, "findOne", () => mockQuery(null)],
       [
         Product,
-        "find",
+        "aggregate",
         () => {
           productQueried = true;
-          return mockQuery([]);
+          return { exec: async () => [] };
         },
       ],
       [Product, "countDocuments", async () => 0],
@@ -971,10 +998,11 @@ test("Admin product endpoints include wholesalePrice and require authentication"
     [
       [
         Product,
-        "find",
-        (filter) => {
-          capture.filter = filter;
-          return mockQuery([productDoc()], capture);
+        "aggregate",
+        (pipeline) => {
+          capture.pipeline = pipeline;
+          capture.filter = pipeline[0].$match;
+          return { exec: async () => [productDoc()] };
         },
       ],
       [Product, "countDocuments", async () => 1],
@@ -1019,8 +1047,12 @@ test("Admin product endpoints include wholesalePrice and require authentication"
   );
 
   assert.deepEqual(capture.filter, { status: "Draft" });
-  assert.deepEqual(capture.limit, [5]);
-  assert.ok(capture.select[0].includes("wholesalePrice"));
+  const limitStage = capture.pipeline.find((stage) => stage.$limit);
+  assert.deepEqual(limitStage.$limit, 5);
+  const adminProject = capture.pipeline.find(
+    (stage) => stage.$project,
+  ).$project;
+  assert.equal(adminProject.wholesalePrice, 1);
 
   await withAdminAuth(
     Admin,
@@ -1044,10 +1076,10 @@ test("Query-string operator injection attempts are ignored on public product lis
     [
       [
         Product,
-        "find",
-        (filter) => {
-          filterSeen = filter;
-          return mockQuery([]);
+        "aggregate",
+        (pipeline) => {
+          filterSeen = pipeline[0].$match;
+          return { exec: async () => [] };
         },
       ],
       [Product, "countDocuments", async () => 0],
@@ -1062,4 +1094,443 @@ test("Query-string operator injection attempts are ignored on public product lis
   );
 
   assert.deepEqual(filterSeen, { status: "Active" });
+});
+
+/* ------------------------------------------- effective selling price tests */
+
+/**
+ * MongoDB aggregation expression objects must contain exactly one operator
+ * key. This catches shapes such as `{ $gte: ..., $lte: ... }` that only pass
+ * a naive in-memory evaluator but are rejected by MongoDB at runtime.
+ */
+function assertValidAggregationExpression(expression, path = "$expr") {
+  if (expression === null || expression === undefined) return;
+  if (expression instanceof Date) return;
+  if (Array.isArray(expression)) {
+    expression.forEach((entry, index) =>
+      assertValidAggregationExpression(entry, `${path}[${index}]`),
+    );
+    return;
+  }
+  if (typeof expression !== "object") return;
+
+  const keys = Object.keys(expression);
+  const operatorKeys = keys.filter((key) => key.startsWith("$"));
+  assert.ok(
+    operatorKeys.length <= 1,
+    `${path} must not combine multiple operator keys: ${keys.join(", ")}`,
+  );
+  keys.forEach((key) =>
+    assertValidAggregationExpression(expression[key], `${path}.${key}`),
+  );
+}
+
+/**
+ * Minimal evaluator for the aggregation operators used by the sale
+ * expressions (Server/utils/saleExpressions.js), so the promotion window
+ * logic can be verified without a live MongoDB.
+ */
+function evaluateExpression(expression, doc) {
+  if (expression === null || expression === undefined) return expression;
+  if (expression instanceof Date) return expression;
+  if (typeof expression === "string") {
+    return expression.startsWith("$") ? doc[expression.slice(1)] : expression;
+  }
+  if (typeof expression !== "object") return expression;
+  if (Array.isArray(expression)) {
+    return expression.map((entry) => evaluateExpression(entry, doc));
+  }
+  if (typeof expression === "object") {
+    const keys = Object.keys(expression);
+    if (keys.length !== 1) {
+      throw new Error(
+        `Invalid aggregation expression: expected one operator, got ${keys.join(", ")}`,
+      );
+    }
+    const operator = keys[0];
+    const operand = expression[operator];
+    switch (operator) {
+      case "$cond": {
+        const [predicate, whenTrue, whenFalse] = operand;
+        return evaluateExpression(predicate, doc)
+          ? evaluateExpression(whenTrue, doc)
+          : evaluateExpression(whenFalse, doc);
+      }
+      case "$and":
+        return operand.every((entry) => evaluateExpression(entry, doc));
+      case "$or":
+        return operand.some((entry) => evaluateExpression(entry, doc));
+      case "$not":
+        return !evaluateExpression(operand[0], doc);
+      case "$ne": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) !== evaluateExpression(right, doc);
+      }
+      case "$eq": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) === evaluateExpression(right, doc);
+      }
+      case "$gt": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) > evaluateExpression(right, doc);
+      }
+      case "$lt": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) < evaluateExpression(right, doc);
+      }
+      case "$gte": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) >= evaluateExpression(right, doc);
+      }
+      case "$lte": {
+        const [left, right] = operand;
+        return evaluateExpression(left, doc) <= evaluateExpression(right, doc);
+      }
+      default:
+        throw new Error(`Unsupported aggregation operator: ${operator}`);
+    }
+  }
+  return expression;
+}
+
+function saleProductDoc(overrides = {}) {
+  return productDoc({
+    salePrice: 200000,
+    saleStartDate: null,
+    saleEndDate: null,
+    ...overrides,
+  });
+}
+
+test("effective selling price matches computeSaleState for active, regular, scheduled and expired promotions", () => {
+  const now = new Date("2026-06-15T12:00:00.000Z");
+  const cases = [
+    {
+      name: "active sale without dates",
+      doc: saleProductDoc(),
+      expected: 200000,
+    },
+    {
+      name: "active sale inside the window",
+      doc: saleProductDoc({
+        saleStartDate: new Date("2026-06-01T00:00:00.000Z"),
+        saleEndDate: new Date("2026-06-30T23:59:59.000Z"),
+      }),
+      expected: 200000,
+    },
+    {
+      name: "regular product with no sale",
+      doc: saleProductDoc({ salePrice: null }),
+      expected: 250000,
+    },
+    {
+      name: "scheduled promotion (starts in the future)",
+      doc: saleProductDoc({
+        saleStartDate: new Date("2026-07-01T00:00:00.000Z"),
+        saleEndDate: null,
+      }),
+      expected: 250000,
+    },
+    {
+      name: "expired promotion (ended in the past)",
+      doc: saleProductDoc({
+        saleStartDate: new Date("2026-01-01T00:00:00.000Z"),
+        saleEndDate: new Date("2026-01-31T00:00:00.000Z"),
+      }),
+      expected: 250000,
+    },
+    {
+      name: "invalid promotion (sale at or above retail)",
+      doc: saleProductDoc({ salePrice: 250000 }),
+      expected: 250000,
+    },
+    {
+      name: "inactive promotion (salePrice is null, stale date window)",
+      doc: saleProductDoc({
+        salePrice: null,
+        saleStartDate: new Date("2026-01-01T00:00:00.000Z"),
+        saleEndDate: new Date("2026-01-31T00:00:00.000Z"),
+      }),
+      expected: 250000,
+    },
+  ];
+
+  const expression = buildEffectivePriceExpression(now);
+  for (const { name, doc, expected } of cases) {
+    const fromExpression = evaluateExpression(expression, doc);
+    const state = computeSaleState(doc, now);
+    const fromSerializer = state.saleActive ? state.salePrice : doc.retailPrice;
+    assert.equal(fromExpression, expected, `${name}: expression`);
+    assert.equal(fromSerializer, expected, `${name}: computeSaleState`);
+  }
+});
+
+test("onSale condition shares the same active-window predicate as computeSaleState", () => {
+  const now = new Date("2026-06-15T12:00:00.000Z");
+  const condition = buildSaleActiveCondition(now);
+  const docs = [
+    saleProductDoc(),
+    saleProductDoc({
+      saleStartDate: new Date("2026-07-01T00:00:00.000Z"),
+      saleEndDate: null,
+    }),
+    saleProductDoc({
+      saleStartDate: new Date("2026-01-01T00:00:00.000Z"),
+      saleEndDate: new Date("2026-01-31T00:00:00.000Z"),
+    }),
+    saleProductDoc({ salePrice: null }),
+    saleProductDoc({
+      salePrice: null,
+      saleStartDate: new Date("2026-01-01T00:00:00.000Z"),
+      saleEndDate: new Date("2026-01-31T00:00:00.000Z"),
+    }),
+    saleProductDoc({ salePrice: 250000 }),
+  ];
+
+  for (const doc of docs) {
+    assert.equal(
+      evaluateExpression(condition, doc),
+      computeSaleState(doc, now).saleActive,
+      `saleActive for salePrice=${doc.salePrice} start=${doc.saleStartDate} end=${doc.saleEndDate}`,
+    );
+  }
+});
+
+test("GET /api/products price filter and price sort use the effective selling price with pagination intact", async () => {
+  // The ASUS product has an active sale (200,000) while its retail is
+  // 250,000. The 150k–220k range only matches via the sale price; sorting
+  // high-to-low should put it first among these documents.
+  const onSaleDoc = saleProductDoc();
+  const regularDoc = saleProductDoc({ salePrice: null });
+  let pipeline;
+  let countFilter;
+
+  await withPatches(
+    [
+      [
+        Product,
+        "aggregate",
+        (builtPipeline) => {
+          pipeline = builtPipeline;
+          return { exec: async () => [onSaleDoc, regularDoc] };
+        },
+      ],
+      [
+        Product,
+        "countDocuments",
+        async (filter) => {
+          countFilter = filter;
+          return 2;
+        },
+      ],
+    ],
+    async () => {
+      const result = await request(
+        baseUrl,
+        "/api/products?minPrice=150000&maxPrice=220000&sort=price_desc&page=2&limit=4",
+      );
+      assert.equal(result.status, 200);
+      assert.equal(result.json.pagination.total, 2);
+      assert.equal(result.json.pagination.page, 2);
+      assert.equal(result.json.pagination.limit, 4);
+      assert.equal(result.json.data[0].retailPrice, 250000);
+    },
+  );
+
+  const filter = pipeline[0].$match;
+  // The price bounds are on effectivePrice, not on retailPrice, and min/max
+  // are combined with $and so the expression is valid MongoDB syntax.
+  assert.equal("retailPrice" in filter, false);
+  assertValidAggregationExpression(filter.$expr);
+  const priceBounds = filter.$expr.$and;
+  assert.equal(priceBounds.length, 2);
+  assert.ok(priceBounds[0].$gte[0].$cond);
+  assert.equal(priceBounds[0].$gte[1], 150000);
+  assert.ok(priceBounds[1].$lte[0].$cond);
+  assert.equal(priceBounds[1].$lte[1], 220000);
+  assert.deepEqual(countFilter, filter);
+
+  // Behaviour: only the active-sale product falls inside the range. The
+  // regular, scheduled and expired products fall back to their retail price.
+  assert.equal(
+    evaluateExpression(filter.$expr, onSaleDoc),
+    true,
+    "active sale price matches the range",
+  );
+  for (const [label, doc] of [
+    ["regular", regularDoc],
+    ["scheduled", saleProductDoc({
+      saleStartDate: new Date("2030-01-01T00:00:00.000Z"),
+    })],
+    ["expired", saleProductDoc({
+      saleStartDate: new Date("2020-01-01T00:00:00.000Z"),
+      saleEndDate: new Date("2020-01-31T00:00:00.000Z"),
+    })],
+    ["inactive", saleProductDoc({
+      retailPrice: 180000,
+      salePrice: null,
+      saleStartDate: new Date("2020-01-01T00:00:00.000Z"),
+      saleEndDate: new Date("2020-01-31T00:00:00.000Z"),
+    })],
+  ]) {
+    assert.equal(
+      evaluateExpression(filter.$expr, doc),
+      label === "inactive",
+      `${label} product falls back to retail price in the range`,
+    );
+  }
+
+  // The pipeline adds effectivePrice and sorts by it before paginating.
+  const addFields = pipeline.find((stage) => stage.$addFields);
+  assertValidAggregationExpression(addFields.$addFields.effectivePrice);
+  assert.ok(addFields.$addFields.effectivePrice.$cond);
+  const sortStage = pipeline.find((stage) => stage.$sort);
+  assert.deepEqual(sortStage.$sort, { effectivePrice: -1, _id: 1 });
+  const skipStage = pipeline.find((stage) => stage.$skip);
+  const limitStage = pipeline.find((stage) => stage.$limit);
+  assert.deepEqual(skipStage.$skip, 4);
+  assert.deepEqual(limitStage.$limit, 4);
+});
+
+test("price filter expressions stay valid when combined with onSale and single bounds", async () => {
+  const queries = [
+    "minPrice=100000",
+    "maxPrice=200000",
+    "minPrice=100000&maxPrice=200000",
+    "minPrice=100000&onSale=true",
+    "maxPrice=200000&onSale=false",
+  ];
+
+  for (const query of queries) {
+    let filterSeen;
+    await withPatches(
+      [
+        [
+          Product,
+          "aggregate",
+          (pipeline) => {
+            filterSeen = pipeline[0].$match;
+            return { exec: async () => [] };
+          },
+        ],
+        [Product, "countDocuments", async () => 0],
+      ],
+      async () => {
+        const result = await request(baseUrl, `/api/products?${query}`);
+        assert.equal(result.status, 200, query);
+      },
+    );
+    assert.ok(filterSeen.$expr, query);
+    assertValidAggregationExpression(filterSeen.$expr, query);
+  }
+});
+
+test("price sorting asc/desc uses effective price and paginates after sorting", async () => {
+  const activeSale = saleProductDoc({
+    _id: "doc-active",
+    slug: "active-sale",
+    retailPrice: 300000,
+    salePrice: 200000,
+  });
+  const regular = saleProductDoc({
+    _id: "doc-regular",
+    slug: "regular",
+    retailPrice: 150000,
+    salePrice: null,
+  });
+  const scheduled = saleProductDoc({
+    _id: "doc-scheduled",
+    slug: "scheduled",
+    retailPrice: 100000,
+    salePrice: 50000,
+    saleStartDate: new Date("2030-01-01T00:00:00.000Z"),
+    saleEndDate: null,
+  });
+  const expired = saleProductDoc({
+    _id: "doc-expired",
+    slug: "expired",
+    retailPrice: 250000,
+    salePrice: 90000,
+    saleStartDate: new Date("2020-01-01T00:00:00.000Z"),
+    saleEndDate: new Date("2020-01-31T00:00:00.000Z"),
+  });
+  const inactive = saleProductDoc({
+    _id: "doc-inactive",
+    slug: "inactive",
+    retailPrice: 180000,
+    salePrice: null,
+    saleStartDate: new Date("2020-01-01T00:00:00.000Z"),
+    saleEndDate: new Date("2020-01-31T00:00:00.000Z"),
+  });
+  const docs = [activeSale, regular, scheduled, expired, inactive];
+  const cases = [
+    ["price_asc", 1, ["inactive", "active-sale"]],
+    ["price_desc", -1, ["inactive", "regular"]],
+  ];
+
+  for (const [sort, direction, expectedPage2] of cases) {
+    let pipeline;
+    await withPatches(
+      [
+        [
+          Product,
+          "aggregate",
+          (builtPipeline) => {
+            pipeline = builtPipeline;
+            return { exec: async () => [] };
+          },
+        ],
+        [Product, "countDocuments", async () => 5],
+      ],
+      async () => {
+        const result = await request(
+          baseUrl,
+          `/api/products?sort=${sort}&page=2&limit=2`,
+        );
+        assert.equal(result.status, 200, sort);
+        assert.equal(result.json.pagination.page, 2);
+        assert.equal(result.json.pagination.limit, 2);
+        assert.equal(result.json.pagination.totalPages, 3);
+      },
+    );
+
+    const matchIndex = pipeline.findIndex((stage) => stage.$match);
+    const addFieldsIndex = pipeline.findIndex((stage) => stage.$addFields);
+    const sortIndex = pipeline.findIndex((stage) => stage.$sort);
+    const skipIndex = pipeline.findIndex((stage) => stage.$skip);
+    const limitIndex = pipeline.findIndex((stage) => stage.$limit);
+    assert.ok(matchIndex >= 0 && matchIndex < addFieldsIndex);
+    assert.ok(addFieldsIndex < sortIndex && sortIndex < skipIndex);
+    assert.ok(skipIndex < limitIndex);
+
+    const sortStage = pipeline[sortIndex];
+    assert.deepEqual(sortStage.$sort, { effectivePrice: direction, _id: 1 });
+    assert.deepEqual(pipeline[skipIndex].$skip, 2);
+    assert.deepEqual(pipeline[limitIndex].$limit, 2);
+
+    // Apply the exact effective-price expression from the pipeline to the
+    // five promotion states, sort, then paginate. Active sale -> 200k,
+    // regular -> 150k, scheduled -> 100k (retail, not 50k sale), expired ->
+    // 250k (retail, not 90k sale), inactive -> 180k (retail).
+    const priceExpression = pipeline[addFieldsIndex].$addFields.effectivePrice;
+    assertValidAggregationExpression(priceExpression);
+    const ordered = [...docs]
+      .map((doc) => ({
+        _id: doc._id,
+        slug: doc.slug,
+        effectivePrice: evaluateExpression(priceExpression, doc),
+      }))
+      .sort(
+        (a, b) =>
+          direction * (a.effectivePrice - b.effectivePrice) ||
+          String(a._id).localeCompare(String(b._id)),
+      )
+      .slice(2, 4)
+      .map((entry) => entry.slug);
+    assert.deepEqual(
+      ordered,
+      expectedPage2,
+      `${sort} page 2 ordering after effective-price sort`,
+    );
+  }
 });

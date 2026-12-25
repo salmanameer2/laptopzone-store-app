@@ -288,7 +288,7 @@ export default function ProductDetails() {
   return (
     <>
       {/* Gallery + summary */}
-      <section className="relative overflow-hidden border-b border-line/70 bg-linear-to-b from-[#F2F6FF] via-white to-white">
+      <section className="relative overflow-hidden border-b border-line/70 bg-linear-to-b from-hero via-white to-white">
         <div
           className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-violet/10 blur-3xl"
           aria-hidden="true"

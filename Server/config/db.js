@@ -85,7 +85,7 @@ async function connectDB(uri, options = {}) {
       ...options,
     })
     .then(() => {
-      console.log("[db] MongoDB connected.");
+      console.log("[db] Database connected Successfully.");
       return mongoose.connection;
     })
     .catch((error) => {

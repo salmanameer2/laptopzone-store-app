@@ -3,7 +3,7 @@ import Button from "../common/Button";
 import EmptyState from "../common/EmptyState";
 
 const CARD =
-  "rounded-2xl border border-line bg-white shadow-[0_2px_14px_rgba(15,23,42,0.04)]";
+  "rounded-2xl border border-line bg-white shadow-subtle";
 
 /**
  * Skeleton block shown inside an admin card while the first API response is

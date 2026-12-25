@@ -9,7 +9,7 @@ export function TableWrap({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-line bg-white shadow-[0_2px_14px_rgba(15,23,42,0.04)] ${className}`}
+      className={`overflow-hidden rounded-2xl border border-line bg-white shadow-subtle ${className}`}
     >
       <div className="overflow-x-auto">
         <table
@@ -26,7 +26,7 @@ export function Th({ children, className = "" }) {
   return (
     <th
       scope="col"
-      className={`whitespace-nowrap border-b border-line bg-[#FAFBFD] px-3 py-3 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-400 first:pl-4 last:pr-4 ${className}`}
+      className={`whitespace-nowrap border-b border-line bg-surface px-3 py-3 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-ink-400 first:pl-4 last:pr-4 ${className}`}
     >
       {children}
     </th>

@@ -8,31 +8,37 @@ afterEach(() => {
 });
 
 describe("Hero", () => {
-  it("renders the original static hero without calling a hero configuration API", () => {
+  it("uses the provided showcase artwork as a CSS background without calling an API", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockRejectedValue(new Error("Unexpected network request"));
 
-    render(
+    const { container } = render(
       <MemoryRouter>
         <Hero />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Power your ideas. Anywhere.")).toBeTruthy();
+    expect(screen.getByText("New · Used · Refurbished")).toBeTruthy();
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toContain("Latest Laptops");
-    expect(heading.textContent).toContain("for a Smarter");
-    expect(heading.textContent).toContain("Tomorrow");
+    expect(heading.textContent).toContain("Powerful laptops.");
+    expect(heading.textContent).toContain("Featherlight");
+    expect(heading.textContent).toContain("by design.");
     expect(
-      screen.getByText(/High-performance laptops for work, study, gaming/),
+      screen.getByText(/From ultrathin ultrabooks to gaming powerhouses/),
     ).toBeTruthy();
 
-    expect(
-      screen.getByAltText(
-        "A colourful modern laptop ready for work, study and gaming",
-      ),
-    ).toBeTruthy();
+    const heroSection = container.querySelector("section.hero-stage");
+    expect(heroSection).toBeTruthy();
+    expect(heroSection.style.backgroundImage).toContain(
+      "/hero/hero-redesign.jpeg",
+    );
+    expect(heroSection.style.backgroundImage).toContain("url(");
+    expect(heroSection.style.backgroundSize).toBe("cover");
+    expect(heroSection.style.backgroundRepeat).toBe("no-repeat");
+    // The artwork must live on the section background, not a standalone <img>.
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText(/Hero artwork: a featherlight silver laptop/i)).toBeTruthy();
 
     const shopLink = screen.getByRole("link", { name: /Shop Laptops/i });
     expect(shopLink.getAttribute("href")).toBe("/laptops");

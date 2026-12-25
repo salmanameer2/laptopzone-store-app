@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 /**
  * Laptop Zone brand mark + wordmark.
- * The icon is a blue-to-violet hexagon with a stylised white laptop.
+ * The icon is a warm-bronze-to-graphite hexagon with a stylised white laptop.
  */
 export default function Logo({
   compact = false,
@@ -28,8 +28,8 @@ export default function Logo({
       <svg viewBox="0 0 48 48" className="h-10 w-10 shrink-0" aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2F7BFF" />
-            <stop offset="1" stopColor="#692FFF" />
+            <stop offset="0" stopColor="var(--color-bronze)" />
+            <stop offset="1" stopColor="var(--color-graphite)" />
           </linearGradient>
         </defs>
         <path
@@ -47,7 +47,7 @@ export default function Logo({
           }`}
         >
           Laptop
-          <span className={inverse ? "text-[#8fb2ff]" : "text-brand"}>
+          <span className={inverse ? "text-champagne" : "text-brand"}>
             Zone
           </span>
         </span>

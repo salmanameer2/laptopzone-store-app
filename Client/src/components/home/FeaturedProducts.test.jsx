@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +26,17 @@ function product(overrides) {
   });
 }
 
+function featuredPicks(count, { type = "Laptop" } = {}) {
+  return Array.from({ length: count }, (_, index) =>
+    product({
+      id: `prod-${index}`,
+      name: `Featured Product ${index + 1}`,
+      slug: `featured-product-${index + 1}`,
+      type,
+    }),
+  );
+}
+
 let consoleErrorSpy;
 
 beforeEach(() => {
@@ -47,13 +58,43 @@ function renderSection() {
 }
 
 describe("FeaturedProducts", () => {
-  it("shows a graceful empty state when no products are featured", async () => {
+  it("hides the section entirely when no products are featured", async () => {
     fetchFeaturedProducts.mockResolvedValue([]);
     renderSection();
 
-    expect(await screen.findByText("No featured products yet")).toBeTruthy();
-    expect(screen.getByText(/Browse the full catalogue/i)).toBeTruthy();
+    // The section heading shows during the loading state, then the whole
+    // section is removed once the API confirms there is nothing featured.
+    expect(screen.getByText("Top Picks for Every Need")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByText("Top Picks for Every Need")).toBeNull();
+    });
+    expect(screen.queryByText(/Featured Product/i)).toBeNull();
     expect(fetchFeaturedProducts).toHaveBeenCalledWith(12);
+  });
+
+  it("renders a Swiper carousel with controls when there are enough featured picks", async () => {
+    fetchFeaturedProducts.mockResolvedValue(featuredPicks(6));
+    const { container } = renderSection();
+
+    expect(await screen.findByText("Featured Product 1")).toBeTruthy();
+    expect(container.querySelector(".featured-swiper")).toBeTruthy();
+    expect(
+      container.querySelector(".featured-swiper .swiper-button-prev"),
+    ).toBeTruthy();
+    expect(
+      container.querySelector(".featured-swiper .swiper-button-next"),
+    ).toBeTruthy();
+    expect(container.querySelectorAll(".featured-bullet").length).toBe(6);
+  });
+
+  it("falls back to a plain grid when the picks fit on screen without sliding", async () => {
+    fetchFeaturedProducts.mockResolvedValue(featuredPicks(4));
+    const { container } = renderSection();
+
+    expect(await screen.findByText("Featured Product 1")).toBeTruthy();
+    expect(screen.getByText("Featured Product 4")).toBeTruthy();
+    expect(container.querySelector(".swiper")).toBeNull();
+    expect(container.querySelector(".swiper-button-prev")).toBeNull();
   });
 
   it("keeps category tabs working for laptop and accessory featured picks", async () => {
@@ -115,7 +156,9 @@ describe("FeaturedProducts", () => {
     expect(screen.getByText("Network down")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
-    expect(await screen.findByText("No featured products yet")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByText("Top Picks for Every Need")).toBeNull();
+    });
     expect(fetchFeaturedProducts).toHaveBeenCalledTimes(2);
   });
 });

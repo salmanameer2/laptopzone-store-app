@@ -198,7 +198,7 @@ export default function About() {
               return (
                 <article
                   key={value.title}
-                  className="rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-card"
+                  className="rounded-2xl border border-line bg-white p-5 shadow-subtle transition-all duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-card"
                 >
                   <span className="grid size-11 place-items-center rounded-xl bg-brand-light text-brand">
                     <Icon className="size-5" aria-hidden="true" />
@@ -249,7 +249,7 @@ export default function About() {
 
       {/* Closing CTA */}
       <section className="container-x pb-14 sm:pb-16">
-        <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-navy via-[#15233a] to-[#0d1522] px-6 py-9 text-white shadow-hero sm:px-10 sm:py-11">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-navy via-charcoal to-dark px-6 py-9 text-white shadow-hero sm:px-10 sm:py-11">
           <div
             className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-brand/30 blur-3xl"
             aria-hidden="true"
@@ -261,7 +261,7 @@ export default function About() {
 
           <div className="relative grid items-center gap-7 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-[#8fb2ff]">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-champagne">
                 Ready When You Are
               </p>
               <h2 className="mt-2.5 max-w-[560px] text-[26px] font-extrabold leading-[1.12] tracking-[-0.03em] sm:text-[32px]">

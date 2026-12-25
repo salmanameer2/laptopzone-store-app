@@ -35,7 +35,7 @@ import { CHART_COLORS, formatPKRShort } from "../../utils/adminConfig";
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)]";
+  "rounded-2xl border border-line bg-white p-5 shadow-subtle";
 
 const INQUIRY_TYPE_COLORS = {
   product: CHART_COLORS.brand,

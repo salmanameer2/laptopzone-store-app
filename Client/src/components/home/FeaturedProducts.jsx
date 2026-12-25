@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PackageSearch, RefreshCw } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 import SectionHeading from "../common/SectionHeading";
 import ProductCard from "../products/ProductCard";
 import { fetchFeaturedProducts } from "../../services/productService";
@@ -11,8 +16,19 @@ const TABS = [
 ];
 
 /**
- * "Top Picks for Every Need" — live featured products from the public API.
- * Tabs switch between all featured picks, laptops and accessories.
+ * Largest number of cards shown at once (desktop). The carousel only loops and
+ * auto-plays when there are more featured picks than can fill one screen, so a
+ * section with just a handful of picks is laid out statically and never
+ * shuffles unnecessarily.
+ */
+const MAX_SLIDES_PER_VIEW = 4;
+const AUTOPLAY_DELAY_MS = 3500;
+
+/**
+ * "Top Picks for Every Need" — live featured products from the public API in
+ * a Swiper carousel (autoplay, arrows, pagination, touch/swipe, hover pause).
+ * Falls back to a plain responsive grid when there are too few picks to
+ * warrant sliding, and hides entirely when nothing is featured yet.
  */
 export default function FeaturedProducts() {
   const [activeTab, setActiveTab] = useState("all");
@@ -50,19 +66,23 @@ export default function FeaturedProducts() {
   }
 
   const picks = useMemo(() => {
-    const filtered =
-      activeTab === "all"
-        ? products
-        : products.filter((product) => product.type === activeTab);
-    return filtered.slice(0, 5);
+    return activeTab === "all"
+      ? products
+      : products.filter((product) => product.type === activeTab);
   }, [products, activeTab]);
+
+  const showCarousel = picks.length > MAX_SLIDES_PER_VIEW;
+
+  // With no featured products at all there is nothing to promote, so the
+  // whole section is hidden instead of showing an empty block.
+  if (status === "success" && products.length === 0) return null;
 
   return (
     <section className="container-x pb-9 pt-1 sm:pb-11">
       <SectionHeading
         eyebrow="Bestselling Laptops"
         title="Top Picks for Every Need"
-        action={{ label: "View All Products", to: "/products" }}
+        action={{ label: "View All Featured", to: "/products?featured=true" }}
       />
 
       <div
@@ -80,7 +100,7 @@ export default function FeaturedProducts() {
               aria-pressed={active}
               className={`h-9 shrink-0 rounded-full px-4 text-[11.5px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 ${
                 active
-                  ? "bg-dark text-white shadow-[0_8px_18px_-10px_rgba(13,21,34,0.8)]"
+                  ? "bg-dark text-white shadow-cta"
                   : "border border-line bg-white text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
               }`}
             >
@@ -97,9 +117,9 @@ export default function FeaturedProducts() {
         <div
           aria-busy="true"
           aria-label="Loading featured products"
-          className="mt-5 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5"
+          className="mt-5 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4"
         >
-          {Array.from({ length: 5 }).map((_, index) => (
+          {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
               className="animate-pulse rounded-2xl border border-line bg-white p-3"
@@ -145,9 +165,8 @@ export default function FeaturedProducts() {
             <PackageSearch className="size-5" aria-hidden="true" />
           </span>
           <p className="mt-3 text-sm font-bold text-ink">
-            {products.length === 0
-              ? "No featured products yet"
-              : `No featured ${activeTab === "laptop" ? "laptops" : "accessories"} right now`}
+            No featured {activeTab === "laptop" ? "laptops" : "accessories"}{" "}
+            right now
           </p>
           <p className="mt-1 max-w-sm text-[12.5px] text-ink-500">
             Browse the full catalogue to see everything currently listed.
@@ -156,13 +175,49 @@ export default function FeaturedProducts() {
       )}
 
       {status === "success" && picks.length > 0 && (
-        <div
-          key={activeTab}
-          className="animate-fade-in mt-5 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5"
-        >
-          {picks.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        <div key={activeTab} className="animate-fade-in mt-5">
+          {showCarousel ? (
+            <Swiper
+              modules={[Autoplay, Navigation, Pagination]}
+              slidesPerView={1}
+              spaceBetween={12}
+              breakpoints={{
+                640: { slidesPerView: 2, spaceBetween: 16 },
+                1024: { slidesPerView: 4, spaceBetween: 16 },
+              }}
+              speed={600}
+              loop
+              grabCursor
+              autoplay={{
+                delay: AUTOPLAY_DELAY_MS,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+                waitForTransition: true,
+              }}
+              navigation
+              pagination={{
+                clickable: true,
+                bulletClass: "featured-bullet",
+                bulletActiveClass: "featured-bullet-active",
+              }}
+              className="featured-swiper"
+            >
+              {picks.map((product) => (
+                <SwiperSlide
+                  key={product.id}
+                  className="h-auto px-0.5 py-1.5 sm:px-1"
+                >
+                  <ProductCard product={product} />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+              {picks.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

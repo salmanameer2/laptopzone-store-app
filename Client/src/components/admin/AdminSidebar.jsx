@@ -63,7 +63,7 @@ export default function AdminSidebar({ onNavigate, onClose }) {
   };
 
   return (
-    <aside className="flex h-full w-[264px] flex-col bg-linear-to-b from-navy via-[#111c2e] to-[#0b1424] text-white">
+    <aside className="flex h-full w-[264px] flex-col bg-linear-to-b from-graphite via-navy to-dark text-white">
       {/* Brand */}
       <div className="flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/10 px-5">
         <Logo to="/admin" inverse compact onClick={onNavigate} />
@@ -112,7 +112,7 @@ export default function AdminSidebar({ onNavigate, onClose }) {
                           <Icon
                             className={`size-[17px] shrink-0 transition-colors ${
                               isActive
-                                ? "text-[#8fb2ff]"
+                                ? "text-champagne"
                                 : "text-white/45 group-hover:text-white/75"
                             }`}
                             aria-hidden="true"
@@ -156,7 +156,7 @@ export default function AdminSidebar({ onNavigate, onClose }) {
           </p>
           <Link
             to="/"
-            className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#8fb2ff] transition-colors hover:text-white"
+            className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-bold text-champagne transition-colors hover:text-white"
           >
             View storefront
             <ExternalLink className="size-3" aria-hidden="true" />

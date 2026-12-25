@@ -31,7 +31,7 @@ export default function PromoBanners() {
           />
 
           <div className="relative z-10 flex min-h-[232px] max-w-[80%] flex-col justify-center px-6 py-7 sm:min-h-[256px] sm:max-w-[64%] sm:px-8">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#7dd3fc] sm:text-[10.5px]">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-gold sm:text-[10.5px]">
               Gaming Laptops
             </p>
             <h3 className="mt-2 text-[26px] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-[32px]">
@@ -55,7 +55,7 @@ export default function PromoBanners() {
         </article>
 
         {/* Thin & Light banner (light) */}
-        <article className="group relative isolate overflow-hidden rounded-2xl bg-[#e9f0f8] text-ink sm:rounded-3xl">
+        <article className="group relative isolate overflow-hidden rounded-2xl bg-hero-2 text-ink sm:rounded-3xl">
           <img
             src="/images/promo-thin.jpg"
             alt=""
@@ -64,11 +64,11 @@ export default function PromoBanners() {
             className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-center transition-transform duration-700 group-hover:scale-105"
           />
           <div
-            className="absolute inset-0 bg-linear-to-r from-[#e9f0f8] via-[#e9f0f8]/95 to-[#e9f0f8]/5 sm:via-[#e9f0f8]/85"
+            className="absolute inset-0 bg-linear-to-r from-hero-2 via-hero-2/95 to-hero-2/5 sm:via-hero-2/85"
             aria-hidden="true"
           />
           <div
-            className="absolute inset-0 bg-linear-to-t from-[#dfe8f4]/60 via-transparent to-transparent"
+            className="absolute inset-0 bg-linear-to-t from-line/60 via-transparent to-transparent"
             aria-hidden="true"
           />
 

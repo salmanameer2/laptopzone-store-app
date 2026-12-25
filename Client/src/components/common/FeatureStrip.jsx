@@ -11,7 +11,7 @@ export default function FeatureStrip({
   if (variant === "hero") {
     return (
       <div
-        className={`grid grid-cols-2 gap-x-2.5 gap-y-4 sm:grid-cols-4 ${className}`}
+        className={`grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-4 sm:gap-x-2.5 sm:gap-y-4 ${className}`}
       >
         {items.map((item, index) => {
           const Icon = item.icon;
@@ -19,19 +19,19 @@ export default function FeatureStrip({
             <div
               key={item.title}
               className={`flex items-start gap-2 ${
-                index > 0 ? "sm:border-l sm:border-ink/10 sm:pl-2.5" : ""
+                index > 0 ? "sm:border-l sm:border-white/15 sm:pl-2.5" : ""
               }`}
             >
               <Icon
-                className="mt-0.5 size-5 shrink-0 text-brand"
+                className="mt-0.5 size-[18px] shrink-0 text-champagne sm:size-5"
                 strokeWidth={1.7}
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <p className="text-[12px] font-bold leading-tight text-ink">
+                <p className="text-[11px] font-bold leading-tight text-white sm:text-[12px]">
                   {item.title}
                 </p>
-                <p className="mt-0.5 text-[10.5px] leading-snug text-ink-500">
+                <p className="mt-0.5 hidden text-[10.5px] leading-snug text-white/60 sm:block">
                   {item.subtitle}
                 </p>
               </div>

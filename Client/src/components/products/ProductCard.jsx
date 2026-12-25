@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import Badge from "../common/Badge";
 import Price from "../common/Price";
@@ -47,8 +47,17 @@ export default function ProductCard({ product, className = "" }) {
           />
         </Link>
 
-        {(badges.length > 0 || product.saleActive) && (
+        {(badges.length > 0 || product.saleActive || product.featured) && (
           <div className="pointer-events-none absolute left-2.5 top-2.5 flex max-w-[calc(100%-4rem)] flex-wrap gap-1.5">
+            {product.featured && (
+              <Badge tone="gold">
+                <Star
+                  className="mr-1 size-3 fill-current"
+                  aria-hidden="true"
+                />
+                Featured
+              </Badge>
+            )}
             {product.saleActive && product.discountPercent > 0 && (
               <Badge tone="red">-{product.discountPercent}%</Badge>
             )}
@@ -122,7 +131,7 @@ export default function ProductCard({ product, className = "" }) {
             href={productWhatsAppUrl(product)}
             target="_blank"
             rel="noreferrer"
-            className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-dark px-3 text-[12px] font-bold text-white shadow-[0_10px_24px_-14px_rgba(13,21,34,0.8)] transition-all duration-200 hover:bg-navy active:scale-[0.98]"
+            className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-dark px-3 text-[12px] font-bold text-white shadow-cta transition-all duration-200 hover:bg-navy active:scale-[0.98]"
           >
             <FaWhatsapp
               className="size-4 shrink-0 text-[#4ade80]"

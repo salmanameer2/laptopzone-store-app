@@ -516,7 +516,7 @@ export default function CategoryImageField({
                   title={item.label}
                   className={`overflow-hidden rounded-lg border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-not-allowed disabled:opacity-50 ${
                     selected
-                      ? "border-brand shadow-[0_6px_16px_-8px_rgba(29,91,240,0.7)]"
+                      ? "border-brand shadow-cta-brand"
                       : "border-transparent opacity-80 hover:border-brand/30 hover:opacity-100"
                   }`}
                 >

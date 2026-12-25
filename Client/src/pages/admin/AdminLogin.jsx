@@ -122,7 +122,7 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
       {/* Brand panel */}
-      <aside className="relative isolate flex overflow-hidden bg-linear-to-br from-navy via-[#111c2e] to-dark px-6 py-8 text-white sm:px-10 lg:min-h-screen lg:flex-col lg:justify-between lg:px-12 lg:py-10">
+      <aside className="relative isolate flex overflow-hidden bg-linear-to-br from-graphite via-navy to-dark px-6 py-8 text-white sm:px-10 lg:min-h-screen lg:flex-col lg:justify-between lg:px-12 lg:py-10">
         <div
           className="pointer-events-none absolute -right-24 top-10 -z-10 size-80 rounded-full bg-brand/30 blur-3xl"
           aria-hidden="true"
@@ -136,13 +136,13 @@ export default function AdminLogin() {
           <Logo inverse to="/admin/login" compact className="lg:hidden" />
           <div className="hidden lg:block">
             <Logo inverse to="/" />
-            <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-[#9db8ff] ring-1 ring-white/10">
+            <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-champagne ring-1 ring-white/10">
               <Sparkles className="size-3" aria-hidden="true" />
               Admin Dashboard
             </span>
             <p className="mt-5 max-w-md text-[30px] font-extrabold leading-[1.12] tracking-[-0.035em] sm:text-[36px]">
               Run your store,{" "}
-              <span className="bg-linear-to-r from-[#7ea6ff] to-[#b79cff] bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-champagne to-brand-light bg-clip-text text-transparent">
                 minus the clutter.
               </span>
             </p>
@@ -158,7 +158,7 @@ export default function AdminLogin() {
             const Icon = item.icon;
             return (
               <li key={item.title} className="flex items-start gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#9db8ff] ring-1 ring-white/10">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-champagne ring-1 ring-white/10">
                   <Icon className="size-[17px]" aria-hidden="true" />
                 </span>
                 <div>
@@ -325,7 +325,7 @@ export default function AdminLogin() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[13.5px] font-bold text-white shadow-[0_14px_28px_-14px_rgba(29,91,240,0.9)] transition-all duration-200 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[13.5px] font-bold text-white shadow-cta-brand transition-all duration-200 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
             >
               {submitting ? "Signing in…" : "Sign in to Dashboard"}
               {!submitting && (

@@ -2,6 +2,7 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Inventory = require("../models/Inventory");
 const Inquiry = require("../models/Inquiry");
+const mongoose = require("mongoose");
 const { cleanupRemovedImages } = require("./cloudinaryService");
 const AppError = require("../utils/AppError");
 const { mapDuplicateKeyError } = require("../utils/mongoErrors");
@@ -11,6 +12,10 @@ const {
   toAdminProduct,
   toPublicProduct,
 } = require("../utils/serializers");
+const {
+  buildEffectivePriceExpression,
+  buildSaleActiveCondition,
+} = require("../utils/saleExpressions");
 const {
   escapeRegex,
   generateSlug,
@@ -56,8 +61,12 @@ async function resolveCategoryFilter(category) {
 /**
  * Builds a MongoDB filter exclusively from allowlisted, validated values.
  * Never accepts raw request objects.
+ *
+ * `now` is the single "current instant" for a request; it is embedded in the
+ * $expr conditions so the count query, the price range filter and the sort
+ * pipeline all evaluate the promotion window at the same moment.
  */
-async function buildProductFilter(parsed) {
+async function buildProductFilter(parsed, now = new Date()) {
   const filter = {};
 
   if (!parsed.admin) {
@@ -79,7 +88,8 @@ async function buildProductFilter(parsed) {
   if (parsed.category) {
     const resolved = await resolveCategoryFilter(parsed.category);
     if (resolved.empty) return null;
-    filter.category = resolved.categoryId;
+    // Aggregation $match does not cast strings to ObjectIds, so cast here.
+    filter.category = new mongoose.Types.ObjectId(resolved.categoryId);
   }
 
   if (parsed.brand) {
@@ -90,33 +100,44 @@ async function buildProductFilter(parsed) {
   if (parsed.featured !== undefined) filter.featured = parsed.featured;
   if (parsed.badge) filter.badges = parsed.badge;
 
+  const expressionConditions = [];
+
   if (parsed.onSale !== undefined) {
-    const saleCondition = {
-      $and: [
-        { $ne: ["$salePrice", null] },
-        { $gt: ["$salePrice", 0] },
-        { $lt: ["$salePrice", "$retailPrice"] },
-        {
-          $or: [
-            { $eq: ["$saleStartDate", null] },
-            { $lte: ["$saleStartDate", new Date()] },
-          ],
-        },
-        {
-          $or: [
-            { $eq: ["$saleEndDate", null] },
-            { $gte: ["$saleEndDate", new Date()] },
-          ],
-        },
-      ],
-    };
-    filter.$expr = parsed.onSale ? saleCondition : { $not: [saleCondition] };
+    const saleCondition = buildSaleActiveCondition(now);
+    expressionConditions.push(
+      parsed.onSale ? saleCondition : { $not: [saleCondition] },
+    );
   }
 
+  // Price bounds apply to the effective selling price (active sale price or
+  // retail), so an active promotion's discounted price is what customers
+  // filter by. Scheduled, expired and inactive promotions fall back to the
+  // retail price because buildEffectivePriceExpression embeds the same
+  // active-window predicate as computeSaleState.
   if (parsed.minPrice !== null || parsed.maxPrice !== null) {
-    filter.retailPrice = {};
-    if (parsed.minPrice !== null) filter.retailPrice.$gte = parsed.minPrice;
-    if (parsed.maxPrice !== null) filter.retailPrice.$lte = parsed.maxPrice;
+    const effectivePrice = buildEffectivePriceExpression(now);
+    const priceConditions = [];
+    if (parsed.minPrice !== null) {
+      priceConditions.push({ $gte: [effectivePrice, parsed.minPrice] });
+    }
+    if (parsed.maxPrice !== null) {
+      priceConditions.push({ $lte: [effectivePrice, parsed.maxPrice] });
+    }
+    // MongoDB requires each operator expression object to have exactly one
+    // field, so min + max bounds must be combined with $and rather than as
+    // sibling $gte/$lte keys on one object.
+    expressionConditions.push(
+      priceConditions.length === 1
+        ? priceConditions[0]
+        : { $and: priceConditions },
+    );
+  }
+
+  if (expressionConditions.length > 0) {
+    filter.$expr =
+      expressionConditions.length === 1
+        ? expressionConditions[0]
+        : { $and: expressionConditions };
   }
 
   if (parsed.inStock !== undefined) {
@@ -131,8 +152,59 @@ async function buildProductFilter(parsed) {
   return filter;
 }
 
+/**
+ * Aggregation pipeline for the product list. Runs through $match (the same
+ * allowlisted filter used for the count), adds the effective selling price
+ * only when sorting by it, then sorts, paginates and populates the category
+ * reference before projecting the requested fields.
+ */
+function buildProductPipeline(filter, parsed, select, now = new Date()) {
+  const pipeline = [{ $match: filter }];
+  const sortOption = parsed.sortOption;
+
+  if (Object.prototype.hasOwnProperty.call(sortOption, "effectivePrice")) {
+    pipeline.push({
+      $addFields: { effectivePrice: buildEffectivePriceExpression(now) },
+    });
+  }
+
+  pipeline.push(
+    { $sort: sortOption },
+    { $skip: parsed.skip },
+    { $limit: parsed.limit },
+    {
+      $lookup: {
+        from: "categories",
+        localField: "category",
+        foreignField: "_id",
+        as: "category",
+      },
+    },
+    { $unwind: { path: "$category", preserveNullAndEmptyArrays: true } },
+  );
+
+  // Project only the allowlisted fields, mirroring the old .select() call.
+  // The category subdocument is limited to what the serializers expose.
+  const project = {};
+  for (const field of select.split(/\s+/)) {
+    if (!field) continue;
+    if (field === "category") {
+      project["category._id"] = 1;
+      project["category.name"] = 1;
+      project["category.slug"] = 1;
+      project["category.type"] = 1;
+    } else {
+      project[field] = 1;
+    }
+  }
+  pipeline.push({ $project: project });
+
+  return pipeline;
+}
+
 async function listProducts(parsed) {
-  const filter = await buildProductFilter(parsed);
+  const now = new Date();
+  const filter = await buildProductFilter(parsed, now);
 
   if (!filter) {
     return {
@@ -149,18 +221,12 @@ async function listProducts(parsed) {
   const serializer = parsed.admin ? toAdminProduct : toPublicProduct;
 
   const [documents, total] = await Promise.all([
-    Product.find(filter)
-      .select(select)
-      .populate("category", PUBLIC_CATEGORY_POPULATE)
-      .sort(parsed.sortOption)
-      .skip(parsed.skip)
-      .limit(parsed.limit)
-      .lean(),
+    Product.aggregate(buildProductPipeline(filter, parsed, select, now)).exec(),
     Product.countDocuments(filter),
   ]);
 
   return {
-    products: documents.map(serializer),
+    products: documents.map((document) => serializer(document, { now })),
     pagination: buildPagination({
       page: parsed.page,
       limit: parsed.limit,

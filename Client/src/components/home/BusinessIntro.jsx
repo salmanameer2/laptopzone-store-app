@@ -76,7 +76,7 @@ export default function BusinessIntro() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a
               href={business.phoneHref}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-whatsapp-dark px-5 text-[12.5px] font-bold text-white transition-all duration-200 hover:bg-[#178c43] active:scale-[0.98]"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-dark px-5 text-[12.5px] font-bold text-white shadow-cta transition-all duration-200 hover:bg-navy active:scale-[0.98]"
             >
               <Phone className="size-4" aria-hidden="true" />
               Call {business.phoneDisplay}

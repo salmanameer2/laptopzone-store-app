@@ -119,7 +119,7 @@ export default function Contact() {
             return (
               <article
                 key={card.label}
-                className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-[0_2px_14px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-card"
+                className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-subtle transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-card"
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-brand-light text-brand">
                   <Icon className="size-[18px]" aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function Contact() {
                     onClick={() => setInquiryMode(option.value)}
                     className={`h-9 rounded-full px-4 text-[11.5px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 ${
                       active
-                        ? "bg-dark text-white shadow-[0_8px_18px_-10px_rgba(13,21,34,0.8)]"
+                        ? "bg-dark text-white shadow-cta"
                         : "text-ink-600 hover:text-brand"
                     }`}
                   >
@@ -221,30 +221,30 @@ export default function Contact() {
 
           <div className="flex flex-col gap-5">
             {/* Stylised store card */}
-            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-[0_2px_14px_rgba(15,23,42,0.04)]">
-              <div className="relative h-44 overflow-hidden bg-[#e8eef8]">
+            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-subtle">
+              <div className="relative h-44 overflow-hidden bg-hero-2">
                 <div
                   className="absolute inset-0 opacity-70"
                   style={{
                     backgroundImage:
-                      "linear-gradient(#cfdcf0 1px, transparent 1px), linear-gradient(90deg, #cfdcf0 1px, transparent 1px)",
+                      "linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)",
                     backgroundSize: "28px 28px",
                   }}
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute -left-10 top-9 h-3 w-[140%] -rotate-12 rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(203,216,236,0.7)]"
+                  className="absolute -left-10 top-9 h-3 w-[140%] -rotate-12 rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute -top-6 left-1/3 h-[150%] w-3 rotate-[18deg] rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(203,216,236,0.7)]"
+                  className="absolute -top-6 left-1/3 h-[150%] w-3 rotate-[18deg] rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
                   aria-hidden="true"
                 />
                 <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-ink-600 shadow-soft backdrop-blur">
                   {[business.city, business.country].filter(Boolean).join(" · ")}
                 </span>
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                  <span className="relative grid size-12 place-items-center rounded-full bg-brand text-white shadow-[0_12px_24px_-8px_rgba(29,91,240,0.8)] ring-4 ring-white">
+                  <span className="relative grid size-12 place-items-center rounded-full bg-brand text-white shadow-cta-brand ring-4 ring-white">
                     <span
                       className="animate-ping-slow absolute inset-0 -z-10 rounded-full bg-brand/50"
                       aria-hidden="true"

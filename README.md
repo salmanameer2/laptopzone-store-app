@@ -102,12 +102,12 @@ Never add `VITE_CLOUDINARY_*` or any other secret to the client.
 | Server | `npm start` | API with Node (production). |
 | Server | `npm run admin:create` | Provision one admin. |
 | Server | `npm run images:retry-cleanup` | Retry queued Cloudinary deletions. |
-| Server | `npm test` | 137 mocked/model tests, no DB needed. |
+| Server | `npm test` | 142 mocked/model tests, no DB needed. |
 | Server | `npm run test:integration` | 8 real-Mongo tests on the dedicated `laptopzone_phase4_test` DB (opt-in). |
 | Client | `npm run dev` | Vite dev server. |
 | Client | `npm run build` | Production build to `dist/`. |
 | Client | `npm run lint` | ESLint. |
-| Client | `npm test` | 57 Vitest tests. |
+| Client | `npm test` | 73 Vitest tests. |
 | Client | `npm run preview` | Preview the production build. |
 
 ## Production build and deployment
@@ -168,7 +168,5 @@ replica-set hosting, Cloudinary account).
   saving are cleaned up, but navigating away from the product form without
   saving may leave uploaded assets orphaned in Cloudinary (the backend never
   deletes referenced assets; run the retry script on a schedule).
-- `minPrice`/`maxPrice` filters and price sorting compare `retailPrice`, not
-  the active sale price.
 - Wholesale requests are inquiries only — there is no online wholesale
   ordering or wholesale price exposure.

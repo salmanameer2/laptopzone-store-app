@@ -41,7 +41,7 @@ const SERVICES = [
 export default function ServiceStrip() {
   return (
     <section aria-label="Our services" className="container-x py-8 sm:py-9">
-      <div className="rounded-2xl border border-line bg-white px-5 py-6 shadow-[0_2px_14px_rgba(15,23,42,0.04)] sm:px-7">
+      <div className="rounded-2xl border border-line bg-white px-5 py-6 shadow-subtle sm:px-7">
         <FeatureStrip items={SERVICES} variant="light" />
       </div>
     </section>

@@ -324,11 +324,11 @@ and auth failures keep the existing messages documented in the Phase 3 tests.
 | `brand` | Case-insensitive exact brand match (max 80 chars). |
 | `condition` | `New`, `Used`, or `Refurbished`. |
 | `type` | `Laptop` or `Accessory`. |
-| `minPrice`, `maxPrice` | Non-negative numbers in retail price; `minPrice <= maxPrice`. (Filters compare `retailPrice`; they are not sale-price-aware.) |
+| `minPrice`, `maxPrice` | Non-negative numbers in effective selling price (active sale price when a promotion is live, otherwise `retailPrice`); `minPrice <= maxPrice`. Scheduled, expired and inactive promotions use `retailPrice`. |
 | `featured` | `true` or `false`. |
 | `inStock` | `true` (has inventory with `quantity > 0`) or `false`. |
 | `onSale` | `true` or `false` — whether an active, in-window promotion currently applies. |
-| `sort` | `newest` (default), `oldest`, `price_asc`, `price_desc`, `name_asc`, `name_desc`, `featured` (or `featured_order`: featured first, then `featuredOrder` ascending, then newest). |
+| `sort` | `newest` (default), `oldest`, `price_asc`, `price_desc` (both sort by the effective selling price), `name_asc`, `name_desc`, `featured` (or `featured_order`: featured first, then `featuredOrder` ascending, then newest). |
 | `page` | Positive integer (default 1, max 1,000,000). |
 | `limit` | Integer 1–50 for public lists (default 12), 1–100 for admin lists. |
 | `status` | Admin list only: `Active`, `Draft`, or `Archived`. Ignored on public lists, which always force `Active`. |
@@ -771,7 +771,7 @@ methods are patched where needed.
 
 Current results:
 
-- `npm test`: **137 tests passed**, 0 failed. This includes 24 Phase 6
+- `npm test`: **142 tests passed**, 0 failed. This includes 24 Phase 6
   Cloudinary tests covering credential validation, admin authentication,
   signature metadata validation, folder/public-ID restrictions, safe
   post-write cleanup ordering (product/category update and delete),
@@ -790,10 +790,13 @@ Current results:
   and required indexes. The test database is dropped before and after the run;
   it is never run against the application database by default. (This suite was
   not re-run during Phase 7; the Phase 7 suite is mocked-only.)
-- Client (`cd Client`, `npm test`): **57 Vitest tests passed** across 11 files —
+- Client (`cd Client`, `npm test`): **73 Vitest tests passed** across 14 files —
   the three Phase 6 upload suites plus Phase 7 suites for the static hero,
   adapters, inquiry service, inquiry form, SEO metadata hook, product card
-  display, featured products states, and the admin dashboard counts.
+  display, product listing filters/sorting, featured products states, and the
+  admin dashboard counts. Price filtering and sorting use the effective selling
+  price through the backend's shared sale expressions for all storefront
+  listings (shop, laptops, accessories, search and category results).
   `npm run lint` and `npm run build` also pass (build reports only Vite's
   large-chunk advisory).
 
@@ -847,10 +850,9 @@ against a running deployment; manual smoke testing with configured
   type/length only and are not HTML-sanitized; render them as plain text, never
   as raw HTML. Product highlights/badges are stored as plain strings and the
   client renders them as text.
-- Public product `minPrice`/`maxPrice` filters and price sorting compare
-  `retailPrice`, not the active sale price. This preserves existing Phase 4
-  filter behaviour; sale awareness is limited to the optional `onSale` filter
-  and the serialized sale fields.
+- Public product `minPrice`/`maxPrice` filters and price sorting use the
+  effective selling price (the active sale price while a promotion is inside
+  its window, otherwise `retailPrice`), matching the serialized sale fields.
 - Wholesale inquiry fields (`contactPerson`, `businessName`, `whatsapp`,
   `productOfInterest`, `estimatedQuantity`) are optional server-side for
   backward compatibility with Phase 4 submissions; the client sends them for
@@ -895,5 +897,5 @@ image-upload controls; Phase 7 adds:
 - **SEO/UX:** per-page metadata via `usePageMeta`, mobile navigation,
   accessible forms/states, and improved search/empty/loading/error handling.
 - **Tests:** client tests run with Vitest + Testing Library (`cd Client`,
-  `npm test`); 57 tests across 11 files pass, with lint and production build
+  `npm test`); 73 tests across 14 files pass, with lint and production build
   clean (apart from Vite's chunk-size advisory).

@@ -58,7 +58,7 @@ export default function Footer() {
   const popularCategories = categories.slice(0, 6);
 
   return (
-    <footer className="border-t border-line bg-white">
+    <footer className="border-t border-line bg-linear-to-b from-surface to-white">
       <div className="container-x pb-6 pt-12 sm:pt-14">
         <div className="flex items-start gap-6">
           <div className="grid min-w-0 flex-1 gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-12">
@@ -225,7 +225,7 @@ export default function Footer() {
               Futures
             </span>
             <Heart
-              className="mt-2 size-5 rotate-6 text-rose-500"
+              className="mt-2 size-5 rotate-6 text-brand"
               strokeWidth={1.8}
             />
           </div>
