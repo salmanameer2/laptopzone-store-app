@@ -123,7 +123,13 @@ work on any static host, CDN, or web server.
   allowlisted `badges`, `highlights`, and only-populated `specEntries`.
   `ProductCard.jsx`, `ProductDetails.jsx`, and `SpecsTable.jsx` display the
   active sale price/regular price/discount, badges, highlights, and grouped
-  specs (accessories are not forced into laptop specification fields).
+  specs: laptops show processor, RAM, storage type/capacity, graphics, screen
+  size, and operating system (falling back to legacy storage/display values),
+  while accessories show accessory type, model, compatibility, connection
+  type, color, and warranty instead of laptop fields. `AdminProductForm.jsx`
+  switches specification fields dynamically when the product type or category
+  changes and submits only the active category's fields; server updates merge
+  partial specifications so existing or legacy values are preserved.
 - **Wholesale inquiries:** `InquiryForm.jsx` renders the optional
   business/wholesale fieldset (contact person, business name, WhatsApp,
   product of interest, estimated quantity) when `inquiryType="Wholesale"`,

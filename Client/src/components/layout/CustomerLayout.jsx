@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-import AnnouncementBar from "./AnnouncementBar";
 import Header from "./Header";
 import Footer from "./Footer";
 import FloatingWhatsApp from "./FloatingWhatsApp";
@@ -20,7 +19,6 @@ export default function CustomerLayout() {
         Skip to main content
       </a>
 
-      <AnnouncementBar />
       <Header />
 
       <main id="main-content" className="flex-1">

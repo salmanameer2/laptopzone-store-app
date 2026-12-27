@@ -85,6 +85,25 @@ const productSpecificationsSchema = new mongoose.Schema(
       maxlength: [SPEC_TEXT_MAX_LENGTH, "RAM must be 160 characters or fewer."],
       default: "",
     },
+    storageType: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Storage type must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    storageCapacity: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Storage capacity must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    // Legacy combined storage field retained for existing laptop records.
     storage: {
       type: String,
       trim: true,
@@ -97,6 +116,16 @@ const productSpecificationsSchema = new mongoose.Schema(
       maxlength: [SPEC_TEXT_MAX_LENGTH, "Graphics must be 160 characters or fewer."],
       default: "",
     },
+    screenSize: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Screen size must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    // Legacy combined display field retained for existing laptop records.
     display: {
       type: String,
       trim: true,
@@ -125,6 +154,52 @@ const productSpecificationsSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: [SPEC_TEXT_MAX_LENGTH, "Battery must be 160 characters or fewer."],
+      default: "",
+    },
+    // Accessory-specific fields.
+    accessoryType: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Accessory type must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    model: {
+      type: String,
+      trim: true,
+      maxlength: [SPEC_TEXT_MAX_LENGTH, "Model must be 160 characters or fewer."],
+      default: "",
+    },
+    compatibility: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Compatibility must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    connectionType: {
+      type: String,
+      trim: true,
+      maxlength: [
+        SPEC_TEXT_MAX_LENGTH,
+        "Connection type must be 160 characters or fewer.",
+      ],
+      default: "",
+    },
+    color: {
+      type: String,
+      trim: true,
+      maxlength: [SPEC_TEXT_MAX_LENGTH, "Color must be 160 characters or fewer."],
+      default: "",
+    },
+    warranty: {
+      type: String,
+      trim: true,
+      maxlength: [SPEC_TEXT_MAX_LENGTH, "Warranty must be 160 characters or fewer."],
       default: "",
     },
     additional: {

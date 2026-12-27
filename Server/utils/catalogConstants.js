@@ -7,6 +7,35 @@ const PRODUCT_TYPES = Object.freeze(["Laptop", "Accessory"]);
 const PRODUCT_CONDITIONS = Object.freeze(["New", "Used", "Refurbished"]);
 const PRODUCT_STATUSES = Object.freeze(["Active", "Draft", "Archived"]);
 
+// Legacy laptop specification keys kept for existing products.
+const LEGACY_LAPTOP_SPEC_KEYS = Object.freeze([
+  "storage",
+  "display",
+  "connectivity",
+  "battery",
+]);
+const LAPTOP_SPEC_KEYS = Object.freeze([
+  "processor",
+  "ram",
+  "storageType",
+  "storageCapacity",
+  "graphics",
+  "screenSize",
+  "operatingSystem",
+  ...LEGACY_LAPTOP_SPEC_KEYS,
+]);
+const ACCESSORY_SPEC_KEYS = Object.freeze([
+  "accessoryType",
+  "model",
+  "compatibility",
+  "connectionType",
+  "color",
+  "warranty",
+]);
+const ALL_SPEC_KEYS = Object.freeze([
+  ...new Set([...LAPTOP_SPEC_KEYS, ...ACCESSORY_SPEC_KEYS]),
+]);
+
 const CATEGORY_TYPES = PRODUCT_TYPES;
 const CATEGORY_STATUSES = Object.freeze(["Active", "Inactive"]);
 
@@ -51,6 +80,8 @@ const MAX_STOCK_QUANTITY = 10_000_000;
 const MAX_PRICE = 1_000_000_000;
 
 module.exports = {
+  ACCESSORY_SPEC_KEYS,
+  ALL_SPEC_KEYS,
   BUSINESS_SETTINGS_KEY,
   CATEGORY_STATUSES,
   CATEGORY_TYPES,
@@ -61,6 +92,8 @@ module.exports = {
   INQUIRY_STATUSES,
   INQUIRY_TYPES,
   INVENTORY_STOCK_STATUSES,
+  LAPTOP_SPEC_KEYS,
+  LEGACY_LAPTOP_SPEC_KEYS,
   MAX_ADDITIONAL_SPECIFICATIONS,
   MAX_ADMIN_LIST_LIMIT,
   MAX_ESTIMATED_QUANTITY,

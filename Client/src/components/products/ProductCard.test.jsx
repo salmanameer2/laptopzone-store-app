@@ -104,4 +104,35 @@ describe("ProductCard", () => {
     const regularCard = renderCard(regular);
     expect(regularCard.container.textContent).not.toContain("Featured");
   });
+
+  it("shows accessory specifications instead of laptop specs on accessory cards", () => {
+    const product = normalizePublicProduct({
+      ...BASE_RAW,
+      name: "Logitech MX Master 3S",
+      slug: "logitech-mx-master-3s",
+      brand: "Logitech",
+      type: "Accessory",
+      featured: false,
+      badges: [],
+      highlights: [],
+      specifications: {
+        accessoryType: "Wireless Mouse",
+        model: "MX Master 3S",
+        compatibility: "Windows, macOS, Linux",
+        connectionType: "Bluetooth 5.1 / USB-C",
+        color: "Graphite",
+        warranty: "1 Year Official Warranty",
+      },
+    });
+
+    const { container } = renderCard(product);
+    const text = container.textContent;
+
+    expect(text).toContain("Logitech");
+    expect(text).toContain("Wireless Mouse");
+    expect(text).toContain("MX Master 3S");
+    expect(text).toContain("Bluetooth 5.1 / USB-C");
+    expect(text).not.toContain("Intel Core i7-13650HX");
+    expect(text).not.toContain("16GB DDR5");
+  });
 });

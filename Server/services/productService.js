@@ -361,14 +361,32 @@ async function updateProduct(productId, updates) {
   }
 
   const normalizedUpdates = { ...updates };
+  const existingFields = extractProductFields(existing);
 
   // Changing the name without an explicit slug regenerates the slug.
   if (normalizedUpdates.name !== undefined && normalizedUpdates.slug === undefined) {
     normalizedUpdates.slug = generateSlug(normalizedUpdates.name);
   }
 
+  // Merge specification updates with the stored specifications so fields
+  // belonging to another category (or legacy fields omitted by the form) are
+  // preserved unless the caller explicitly sends a replacement value.
+  if (normalizedUpdates.specifications !== undefined) {
+    const incomingSpecs = normalizedUpdates.specifications || {};
+    normalizedUpdates.specifications = {
+      ...existingFields.specifications,
+      ...incomingSpecs,
+      additional: Object.prototype.hasOwnProperty.call(
+        incomingSpecs,
+        "additional",
+      )
+        ? incomingSpecs.additional
+        : existingFields.specifications.additional,
+    };
+  }
+
   const merged = {
-    ...extractProductFields(existing),
+    ...existingFields,
     ...normalizedUpdates,
   };
 

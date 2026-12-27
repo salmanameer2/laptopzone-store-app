@@ -49,14 +49,26 @@ function serializeProductReference(product) {
 function serializeSpecifications(specifications) {
   const source = specifications || {};
   return {
+    // Laptop specifications (legacy combined storage/display kept for
+    // compatibility with existing products).
     processor: source.processor || "",
     ram: source.ram || "",
+    storageType: source.storageType || "",
+    storageCapacity: source.storageCapacity || "",
     storage: source.storage || "",
     graphics: source.graphics || "",
+    screenSize: source.screenSize || "",
     display: source.display || "",
     operatingSystem: source.operatingSystem || "",
     connectivity: source.connectivity || "",
     battery: source.battery || "",
+    // Accessory specifications.
+    accessoryType: source.accessoryType || "",
+    model: source.model || "",
+    compatibility: source.compatibility || "",
+    connectionType: source.connectionType || "",
+    color: source.color || "",
+    warranty: source.warranty || "",
     additional: Array.isArray(source.additional)
       ? source.additional.map((entry) => ({
           label: entry.label,

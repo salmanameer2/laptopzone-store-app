@@ -74,7 +74,7 @@ export const MAX_PRODUCT_HIGHLIGHTS = 6;
 
 /* ------------------------------------------------- specification groups */
 
-export const SPEC_GROUPS = [
+export const LAPTOP_SPEC_GROUPS = [
   {
     group: "Processor",
     fields: [{ key: "processor", label: "Processor", placeholder: "e.g. Intel Core i7-13650HX" }],
@@ -85,11 +85,14 @@ export const SPEC_GROUPS = [
   },
   {
     group: "Storage",
-    fields: [{ key: "storage", label: "Storage", placeholder: "e.g. 512GB NVMe SSD" }],
+    fields: [
+      { key: "storageType", label: "Storage type", placeholder: "e.g. NVMe SSD" },
+      { key: "storageCapacity", label: "Storage capacity", placeholder: "e.g. 512GB" },
+    ],
   },
   {
     group: "Display",
-    fields: [{ key: "display", label: "Display", placeholder: "e.g. 15.6-inch Full HD 144Hz" }],
+    fields: [{ key: "screenSize", label: "Screen size", placeholder: "e.g. 15.6-inch Full HD 144Hz" }],
   },
   {
     group: "Graphics",
@@ -97,27 +100,75 @@ export const SPEC_GROUPS = [
   },
   {
     group: "Operating System",
-    fields: [{ key: "operatingSystem", label: "Operating System", placeholder: "e.g. Windows 11 Home" }],
+    fields: [{ key: "operatingSystem", label: "Operating system", placeholder: "e.g. Windows 11 Home" }],
+  },
+];
+
+export const ACCESSORY_SPEC_GROUPS = [
+  {
+    group: "Accessory",
+    fields: [
+      { key: "accessoryType", label: "Accessory type", placeholder: "e.g. Wireless Mouse" },
+      { key: "model", label: "Model", placeholder: "e.g. MX Master 3S" },
+    ],
   },
   {
-    group: "Connectivity",
-    fields: [{ key: "connectivity", label: "Connectivity", placeholder: "e.g. Wi-Fi 6E, Bluetooth 5.3, USB-C" }],
+    group: "Compatibility",
+    fields: [
+      { key: "compatibility", label: "Compatibility", placeholder: "e.g. Windows, macOS, USB-C devices" },
+    ],
   },
   {
-    group: "Battery",
-    fields: [{ key: "battery", label: "Battery", placeholder: "e.g. 80Wh, up to 10 hours" }],
+    group: "Connection",
+    fields: [
+      { key: "connectionType", label: "Connection type", placeholder: "e.g. Bluetooth 5.1 / USB-C" },
+    ],
   },
+  {
+    group: "Appearance",
+    fields: [{ key: "color", label: "Color", placeholder: "e.g. Graphite" }],
+  },
+  {
+    group: "Warranty",
+    fields: [{ key: "warranty", label: "Warranty", placeholder: "e.g. 1 Year Official Warranty" }],
+  },
+];
+
+export const SPEC_GROUPS_BY_TYPE = {
+  laptop: LAPTOP_SPEC_GROUPS,
+  accessory: ACCESSORY_SPEC_GROUPS,
+};
+
+// Kept as an alias for existing consumers that expect the laptop groups.
+export const SPEC_GROUPS = LAPTOP_SPEC_GROUPS;
+
+// Legacy laptop keys stay in the payload model so existing records and API
+// clients remain compatible.
+export const LEGACY_SPEC_FIELD_KEYS = [
+  "storage",
+  "display",
+  "connectivity",
+  "battery",
 ];
 
 export const SPEC_FIELD_KEYS = [
   "processor",
   "ram",
+  "storageType",
+  "storageCapacity",
   "storage",
-  "display",
   "graphics",
+  "screenSize",
+  "display",
   "operatingSystem",
   "connectivity",
   "battery",
+  "accessoryType",
+  "model",
+  "compatibility",
+  "connectionType",
+  "color",
+  "warranty",
 ];
 
 // Products with stock at or below this number are shown as "Only X left".

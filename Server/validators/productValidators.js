@@ -1,4 +1,5 @@
 const {
+  ALL_SPEC_KEYS,
   DEFAULT_LOW_STOCK_THRESHOLD,
   DEFAULT_PRODUCT_LIST_LIMIT,
   MAX_ADDITIONAL_SPECIFICATIONS,
@@ -83,7 +84,8 @@ const PRODUCT_UPDATE_FIELDS = Object.freeze([
   "status",
 ]);
 
-const SPEC_KEYS = Object.freeze([
+const SPEC_KEYS = ALL_SPEC_KEYS;
+const LEGACY_SPEC_FIELDS = Object.freeze([
   "processor",
   "ram",
   "storage",
@@ -93,6 +95,7 @@ const SPEC_KEYS = Object.freeze([
   "connectivity",
   "battery",
 ]);
+const BASE_SPEC_KEYS = new Set(LEGACY_SPEC_FIELDS);
 
 function parseName(raw, errors, value) {
   if (typeof raw !== "string") {
@@ -231,8 +234,11 @@ function emptySpecifications() {
   };
 }
 
-function parseSpecifications(raw, errors) {
-  const specs = emptySpecifications();
+function parseSpecifications(raw, errors, { partial = false } = {}) {
+  // Creates keep the historical normalized shape (all base keys present).
+  // Partial updates only return keys supplied by the caller so the service
+  // can merge them without clearing legacy or other-category fields.
+  const specs = partial ? {} : emptySpecifications();
 
   if (raw === undefined || raw === null) return specs;
   if (!isPlainObject(raw)) {
@@ -241,7 +247,9 @@ function parseSpecifications(raw, errors) {
   }
 
   for (const key of SPEC_KEYS) {
+    if (!hasOwn(raw, key)) continue;
     const fieldValue = raw[key];
+    specs[key] = "";
     if (fieldValue === undefined || fieldValue === null || fieldValue === "") {
       continue;
     }
@@ -259,9 +267,15 @@ function parseSpecifications(raw, errors) {
     specs[key] = text;
   }
 
-  const additional = raw.additional;
-  if (additional === undefined || additional === null) return specs;
+  if (!hasOwn(raw, "additional")) return specs;
 
+  const additional = raw.additional;
+  if (additional === undefined || additional === null) {
+    specs.additional = [];
+    return specs;
+  }
+
+  specs.additional = [];
   if (!Array.isArray(additional)) {
     errors.push("Additional specifications must be an array.");
     return specs;
@@ -767,7 +781,11 @@ function validateProductUpdate(body) {
     });
   }
   if (has("specifications")) {
-    value.specifications = parseSpecifications(body.specifications, errors);
+    value.specifications = parseSpecifications(
+      body.specifications,
+      errors,
+      { partial: true },
+    );
   }
   if (has("retailPrice")) {
     parsePrice(body.retailPrice, {
@@ -830,6 +848,31 @@ function extractProductFields(product) {
   const specs = product.specifications || {};
   const category = product.category;
 
+  const specifications = {
+    processor: specs.processor || "",
+    ram: specs.ram || "",
+    storage: specs.storage || "",
+    graphics: specs.graphics || "",
+    display: specs.display || "",
+    operatingSystem: specs.operatingSystem || "",
+    connectivity: specs.connectivity || "",
+    battery: specs.battery || "",
+  };
+  // Preserve any new category-specific fields present on the stored product,
+  // including empty strings so clearing a field round-trips correctly.
+  for (const key of SPEC_KEYS) {
+    if (BASE_SPEC_KEYS.has(key)) continue;
+    if (hasOwn(specs, key) && specs[key] !== undefined && specs[key] !== null) {
+      specifications[key] = specs[key];
+    }
+  }
+  specifications.additional = Array.isArray(specs.additional)
+    ? specs.additional.map((entry) => ({
+        label: entry.label,
+        value: entry.value,
+      }))
+    : [];
+
   return {
     name: product.name,
     slug: product.slug,
@@ -843,22 +886,7 @@ function extractProductFields(product) {
     condition: product.condition || "New",
     shortDescription: product.shortDescription || "",
     description: product.description || "",
-    specifications: {
-      processor: specs.processor || "",
-      ram: specs.ram || "",
-      storage: specs.storage || "",
-      graphics: specs.graphics || "",
-      display: specs.display || "",
-      operatingSystem: specs.operatingSystem || "",
-      connectivity: specs.connectivity || "",
-      battery: specs.battery || "",
-      additional: Array.isArray(specs.additional)
-        ? specs.additional.map((entry) => ({
-            label: entry.label,
-            value: entry.value,
-          }))
-        : [],
-    },
+    specifications,
     retailPrice: product.retailPrice,
     wholesalePrice: product.wholesalePrice,
     salePrice: product.salePrice ?? null,

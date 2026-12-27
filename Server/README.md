@@ -234,7 +234,7 @@ email that already exists.
 
 | Model | Key fields | Notes |
 | --- | --- | --- |
-| `Product` | `name`, `slug`, `sku`, `brand`, `category` (ObjectId ref `Category`), `type` (`Laptop`/`Accessory`), `condition` (`New`/`Used`/`Refurbished`), `shortDescription`, `description`, `specifications` (`processor`, `ram`, `storage`, `graphics`, `display`, `operatingSystem`, `connectivity`, `battery`, `additional[]`), `retailPrice`, `wholesalePrice`, `salePrice`, `saleStartDate`, `saleEndDate`, `badges`, `highlights`, `images` (`url`, `publicId`, `alt`, `isPrimary`), `featured`, `featuredOrder`, `status` (`Active`/`Draft`/`Archived`), timestamps | Unique `sku` and `slug`; indexes on `brand`, `category`, `status`, `type`, `createdAt`, `{ status, featured, featuredOrder, createdAt }`, and `badges`. At least one image is required when `status` is `Active`. `wholesalePrice` is excluded by default from document serialization and never returned by public APIs. Phase 7 fields are optional and backward compatible: `salePrice` (positive, below `retailPrice`), sale dates (`saleEndDate >= saleStartDate`), up to 3 badges from the allowlist, up to 6 highlights (60 chars each), and `featuredOrder` (0–9999, default 0). Spec fields are optional; accessories are not required to fill laptop specs. |
+| `Product` | `name`, `slug`, `sku`, `brand`, `category` (ObjectId ref `Category`), `type` (`Laptop`/`Accessory`), `condition` (`New`/`Used`/`Refurbished`), `shortDescription`, `description`, `specifications` (laptop: `processor`, `ram`, `storageType`, `storageCapacity`, `graphics`, `screenSize`, `operatingSystem`; accessory: `accessoryType`, `model`, `compatibility`, `connectionType`, `color`, `warranty`; legacy laptop: `storage`, `display`, `connectivity`, `battery`; plus `additional[]`), `retailPrice`, `wholesalePrice`, `salePrice`, `saleStartDate`, `saleEndDate`, `badges`, `highlights`, `images` (`url`, `publicId`, `alt`, `isPrimary`), `featured`, `featuredOrder`, `status` (`Active`/`Draft`/`Archived`), timestamps | Unique `sku` and `slug`; indexes on `brand`, `category`, `status`, `type`, `createdAt`, `{ status, featured, featuredOrder, createdAt }`, and `badges`. At least one image is required when `status` is `Active`. `wholesalePrice` is excluded by default from document serialization and never returned by public APIs. Phase 7 fields are optional and backward compatible: `salePrice` (positive, below `retailPrice`), sale dates (`saleEndDate >= saleStartDate`), up to 3 badges from the allowlist, up to 6 highlights (60 chars each), and `featuredOrder` (0–9999, default 0). Spec fields are optional; accessories are not required to fill laptop specs. |
 | `Category` | `name`, `slug`, `description`, `type` (`Laptop`/`Accessory`), `image` (`url`, `publicId`, `alt`), `status` (`Active`/`Inactive`), timestamps | Unique `slug`; auto-generated from `name` when omitted. API responses include a computed `productCount`. |
 | `Inventory` | `product` (unique ObjectId ref `Product`), `quantity` (integer >= 0), `lowStockThreshold` (integer >= 0), timestamps | Authoritative source of stock; exactly one record per product. API responses include `isLowStock`, `isOutOfStock`, and `stockStatus` (`in_stock`/`low_stock`/`out_of_stock`). |
 | `Inquiry` | `customerName`, `email`, `phone`, `inquiryType` (`Product`/`Wholesale`/`General`), `product` (optional ObjectId ref `Product`), `subject`, `message`, `status` (`New`/`In Progress`/`Resolved`), `isRead`, `internalNotes`, optional wholesale fields `contactPerson`, `businessName`, `whatsapp`, `productOfInterest`, `estimatedQuantity` (integer 1–1,000,000), timestamps | Public clients can only create an inquiry; viewing and managing inquiries (including private `internalNotes`) is admin-only. Indexes on `status` and `createdAt`. Wholesale fields are optional for backward compatibility with existing Phase 4 submissions. |
@@ -351,10 +351,13 @@ additionally include `wholesalePrice`, `status`, `featuredOrder`, `salePrice`
 (raw configured value), `saleStartDate`, `saleEndDate`, and image `publicId`.
 
 `specifications` always returns the normalized grouped shape:
-`processor`, `ram`, `storage`, `graphics`, `display`, `operatingSystem`,
-`connectivity`, `battery` (strings, `""` when unset) and `additional[]` of
-`{ label, value }` (up to 30). All spec fields are optional; clients render
-only populated entries.
+`processor`, `ram`, `storageType`, `storageCapacity`, `graphics`,
+`screenSize`, `operatingSystem`, `connectivity`, `battery`,
+`accessoryType`, `model`, `compatibility`, `connectionType`, `color`,
+`warranty` (strings, `""` when unset), legacy `storage` and `display`
+(retained for existing laptop records), and `additional[]` of
+`{ label, value }` (up to 30). All spec fields are optional and limited to
+160 characters; clients render only populated category-appropriate entries.
 
 Product create body: `name`, `sku`, `brand`, `category` (ObjectId), `type`,
 `retailPrice`, and `wholesalePrice` are required; `slug` (auto-generated from
@@ -368,8 +371,12 @@ Product create body: `name`, `sku`, `brand`, `category` (ObjectId), `type`,
 optional `inventory: { quantity, lowStockThreshold }` are accepted. Product
 update accepts the product fields (not `inventory`) and merges them with the
 existing record before validating; renaming a product without an explicit
-`slug` regenerates the slug. Sale fields, badges, highlights, and the new spec
-keys are optional and backward compatible with existing records.
+`slug` regenerates the slug. Specification updates are merged with the stored
+specifications: omitted or other-category keys are preserved (legacy fields are
+not overwritten), explicitly sent empty strings clear fields, and a supplied
+`additional` array replaces the stored list. Sale fields, badges, highlights,
+and the new spec keys are optional and backward compatible with existing
+records.
 
 ### Categories
 

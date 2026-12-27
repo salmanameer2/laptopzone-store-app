@@ -1,3 +1,4 @@
+import { SPEC_FIELD_KEYS } from "../utils/constants";
 import { apiRequest } from "./api";
 import {
   SORT_KEY_TO_API,
@@ -120,24 +121,23 @@ export function buildProductPayload(input = {}) {
 
   if ("specifications" in input) {
     const specs = input.specifications || {};
-    payload.specifications = {
-      processor: specs.processor || "",
-      ram: specs.ram || "",
-      storage: specs.storage || "",
-      graphics: specs.graphics || "",
-      display: specs.display || "",
-      operatingSystem: specs.operatingSystem || "",
-      connectivity: specs.connectivity || "",
-      battery: specs.battery || "",
-      additional: Array.isArray(specs.additional)
-        ? specs.additional
-            .filter((entry) => entry?.label?.trim() && entry?.value?.trim())
-            .map((entry) => ({
-              label: entry.label.trim(),
-              value: entry.value.trim(),
-            }))
-        : [],
-    };
+    const apiSpecs = {};
+    // Only forward keys supplied by the caller so partial updates keep any
+    // other category/legacy fields already stored on the product.
+    SPEC_FIELD_KEYS.forEach((key) => {
+      if (Object.prototype.hasOwnProperty.call(specs, key)) {
+        apiSpecs[key] = specs[key] || "";
+      }
+    });
+    apiSpecs.additional = Array.isArray(specs.additional)
+      ? specs.additional
+          .filter((entry) => entry?.label?.trim() && entry?.value?.trim())
+          .map((entry) => ({
+            label: entry.label.trim(),
+            value: entry.value.trim(),
+          }))
+      : [];
+    payload.specifications = apiSpecs;
   }
 
   if ("retailPrice" in input || "price" in input) {

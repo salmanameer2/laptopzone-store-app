@@ -150,6 +150,123 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
       { group: "Other", label: "Ports", value: "HDMI, USB-C, USB-A" },
     ]);
   });
+
+  it("renders structured laptop specifications and ignores empty legacy fields", () => {
+    const laptop = normalizePublicProduct({
+      ...baseRawProduct,
+      specifications: {
+        processor: "Intel Core Ultra 7 155H",
+        ram: "32GB LPDDR5X",
+        storageType: "NVMe SSD",
+        storageCapacity: "1TB",
+        graphics: "Intel Arc Graphics",
+        screenSize: "14-inch 2.8K OLED",
+        operatingSystem: "Windows 11 Pro",
+        // Legacy values should not duplicate the structured storage/display.
+        storage: "Legacy 1TB NVMe SSD",
+        display: "Legacy 14-inch display",
+        additional: [],
+      },
+    });
+
+    expect(laptop.specEntries).toEqual([
+      {
+        group: "Processor",
+        label: "Processor",
+        value: "Intel Core Ultra 7 155H",
+      },
+      { group: "Memory", label: "Memory (RAM)", value: "32GB LPDDR5X" },
+      { group: "Storage", label: "Storage type", value: "NVMe SSD" },
+      { group: "Storage", label: "Storage capacity", value: "1TB" },
+      { group: "Display", label: "Screen size", value: "14-inch 2.8K OLED" },
+      {
+        group: "Graphics",
+        label: "Graphics",
+        value: "Intel Arc Graphics",
+      },
+      {
+        group: "Operating System",
+        label: "Operating system",
+        value: "Windows 11 Pro",
+      },
+    ]);
+    expect(laptop.shortSpecs).toBe(
+      [
+        "Intel Core Ultra 7 155H",
+        "32GB LPDDR5X",
+        "NVMe SSD 1TB",
+        "14-inch 2.8K OLED",
+      ].join(" · "),
+    );
+    expect(laptop.specEntries.some((entry) => entry.value.includes("Legacy"))).toBe(
+      false,
+    );
+  });
+
+  it("renders accessory-specific specifications without laptop fields", () => {
+    const accessory = normalizePublicProduct({
+      ...baseRawProduct,
+      name: "Logitech MX Master 3S",
+      slug: "logitech-mx-master-3s",
+      type: "Accessory",
+      category: {
+        ...baseRawProduct.category,
+        id: "cat-accessories",
+        name: "Mice & Keyboards",
+        slug: "mice-keyboards",
+        type: "Accessory",
+      },
+      specifications: {
+        // Stray laptop fields must not leak into an accessory display.
+        processor: "Should not render",
+        ram: "16GB",
+        accessoryType: "Wireless Mouse",
+        model: "MX Master 3S",
+        compatibility: "Windows, macOS, Linux",
+        connectionType: "Bluetooth 5.1 / USB-C",
+        color: "Graphite",
+        warranty: "1 Year Official Warranty",
+        additional: [{ label: "Battery", value: "70 days" }],
+      },
+    });
+
+    expect(accessory.type).toBe("accessory");
+    expect(accessory.specEntries).toEqual([
+      { group: "Accessory", label: "Accessory type", value: "Wireless Mouse" },
+      { group: "Accessory", label: "Model", value: "MX Master 3S" },
+      {
+        group: "Compatibility",
+        label: "Compatibility",
+        value: "Windows, macOS, Linux",
+      },
+      {
+        group: "Connection",
+        label: "Connection type",
+        value: "Bluetooth 5.1 / USB-C",
+      },
+      { group: "Appearance", label: "Color", value: "Graphite" },
+      {
+        group: "Warranty",
+        label: "Warranty",
+        value: "1 Year Official Warranty",
+      },
+      { group: "Other", label: "Battery", value: "70 days" },
+    ]);
+    expect(accessory.shortSpecs).toBe(
+      [
+        "Wireless Mouse",
+        "MX Master 3S",
+        "Windows, macOS, Linux",
+        "Bluetooth 5.1 / USB-C",
+        "Graphite",
+      ].join(" · "),
+    );
+    expect(
+      accessory.specEntries.some((entry) =>
+        ["Processor", "Memory (RAM)"].includes(entry.label),
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("normalizeAdminProduct", () => {

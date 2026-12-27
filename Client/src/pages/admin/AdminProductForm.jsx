@@ -42,10 +42,12 @@ import {
   PRODUCT_TYPE_OPTIONS,
 } from "../../utils/adminConfig";
 import {
+  ACCESSORY_SPEC_GROUPS,
+  LAPTOP_SPEC_GROUPS,
   MAX_PRODUCT_BADGES,
   MAX_PRODUCT_HIGHLIGHTS,
   PRODUCT_BADGES,
-  SPEC_GROUPS,
+  SPEC_FIELD_KEYS,
 } from "../../utils/constants";
 import { formatPKR } from "../../utils/format";
 import { computePromotionState } from "../../utils/promotions";
@@ -63,11 +65,25 @@ const HIGHLIGHT_SUGGESTIONS = [
   "Full HD display",
   "Business-class laptop",
 ];
+const ACCESSORY_HIGHLIGHT_SUGGESTIONS = [
+  "Bluetooth 5.1",
+  "USB-C rechargeable",
+  "1 Year Warranty",
+  "Universal compatibility",
+];
 
-const SPEC_FIELDS = SPEC_GROUPS.flatMap((group) =>
+const LAPTOP_SPEC_FIELDS = LAPTOP_SPEC_GROUPS.flatMap((group) =>
   group.fields.map((field) => ({ ...field, group: group.group })),
 );
-const WIDE_SPEC_KEYS = new Set(["display", "connectivity"]);
+const ACCESSORY_SPEC_FIELDS = ACCESSORY_SPEC_GROUPS.flatMap((group) =>
+  group.fields.map((field) => ({ ...field, group: group.group })),
+);
+const WIDE_SPEC_KEYS = new Set([
+  "screenSize",
+  "compatibility",
+  "connectionType",
+  "warranty",
+]);
 
 function toDateTimeLocal(value) {
   if (!value) return "";
@@ -108,12 +124,17 @@ const FIELD_IDS = {
   description: "product-description",
   processor: "spec-processor",
   ram: "spec-ram",
-  storage: "spec-storage",
+  storageType: "spec-storageType",
+  storageCapacity: "spec-storageCapacity",
   graphics: "spec-graphics",
-  display: "spec-display",
+  screenSize: "spec-screenSize",
   operatingSystem: "spec-operatingSystem",
-  connectivity: "spec-connectivity",
-  battery: "spec-battery",
+  accessoryType: "spec-accessoryType",
+  model: "spec-model",
+  compatibility: "spec-compatibility",
+  connectionType: "spec-connectionType",
+  color: "spec-color",
+  warranty: "spec-warranty",
   price: "product-price",
   salePrice: "product-sale-price",
   saleStartDate: "product-sale-start",
@@ -139,12 +160,17 @@ const FOCUS_ORDER = [
   "description",
   "processor",
   "ram",
-  "storage",
+  "storageType",
+  "storageCapacity",
   "graphics",
-  "display",
+  "screenSize",
   "operatingSystem",
-  "connectivity",
-  "battery",
+  "accessoryType",
+  "model",
+  "compatibility",
+  "connectionType",
+  "color",
+  "warranty",
   "additional",
   "price",
   "salePrice",
@@ -172,6 +198,9 @@ function toFormValues(product) {
   }
 
   const specs = product.specifications || {};
+  const hasStructuredStorage = Boolean(
+    specs.storageType || specs.storageCapacity,
+  );
   return {
     name: product.name || "",
     sku: product.sku || "",
@@ -183,10 +212,22 @@ function toFormValues(product) {
     description: product.description || "",
     processor: specs.processor || "",
     ram: specs.ram || "",
-    storage: specs.storage || "",
+    storageType: specs.storageType || "",
+    storageCapacity:
+      specs.storageCapacity ||
+      (!hasStructuredStorage ? specs.storage || "" : ""),
     graphics: specs.graphics || "",
-    display: specs.display || "",
+    screenSize: specs.screenSize || specs.display || "",
     operatingSystem: specs.operatingSystem || "",
+    accessoryType: specs.accessoryType || "",
+    model: specs.model || "",
+    compatibility: specs.compatibility || "",
+    connectionType: specs.connectionType || "",
+    color: specs.color || "",
+    warranty: specs.warranty || "",
+    // Legacy fields remain in state for backwards-compatible records.
+    storage: specs.storage || "",
+    display: specs.display || "",
     connectivity: specs.connectivity || "",
     battery: specs.battery || "",
     additional: Array.isArray(product.additionalSpecs)
@@ -245,12 +286,21 @@ const ERROR_MATCHERS = [
   [/^Description\b/i, "description"],
   [/Specifications processor/i, "processor"],
   [/Specifications ram/i, "ram"],
-  [/Specifications storage/i, "storage"],
+  [/Specifications storageType/i, "storageType"],
+  [/Specifications storageCapacity/i, "storageCapacity"],
+  [/Specifications storage/i, "storageType"],
   [/Specifications graphics/i, "graphics"],
-  [/Specifications display/i, "display"],
+  [/Specifications screenSize/i, "screenSize"],
+  [/Specifications display/i, "screenSize"],
   [/Specifications operatingSystem/i, "operatingSystem"],
   [/Specifications connectivity/i, "connectivity"],
   [/Specifications battery/i, "battery"],
+  [/Specifications accessoryType/i, "accessoryType"],
+  [/Specifications model/i, "model"],
+  [/Specifications compatibility/i, "compatibility"],
+  [/Specifications connectionType/i, "connectionType"],
+  [/Specifications color/i, "color"],
+  [/Specifications warranty/i, "warranty"],
   [/Additional specification|Specifications additional/i, "additional"],
   [/^Retail price/i, "price"],
   [/^Sale price/i, "salePrice"],
@@ -311,11 +361,16 @@ function ProductForm({
     [product],
   );
 
-  const categoryOptions = categories.filter(
-    (category) =>
-      category.type === values.type || category.id === values.categoryId,
-  );
-  const isLaptop = values.type === "laptop";
+  // Show every category so choosing an Accessory category switches the form
+  // to accessory fields immediately; the type toggle resets mismatched picks.
+  const categoryOptions = categories;
+  const isLaptop = values.type !== "accessory";
+  const activeSpecFields = isLaptop
+    ? LAPTOP_SPEC_FIELDS
+    : ACCESSORY_SPEC_FIELDS;
+  const highlightSuggestions = isLaptop
+    ? HIGHLIGHT_SUGGESTIONS
+    : ACCESSORY_HIGHLIGHT_SUGGESTIONS;
 
   function setField(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -332,9 +387,41 @@ function ProductForm({
       );
       return { ...current, type, categoryId: stillValid ? current.categoryId : "" };
     });
-    if (errors.categoryId) {
-      setErrors((current) => ({ ...current, categoryId: undefined }));
-    }
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.categoryId;
+      SPEC_FIELD_KEYS.forEach((key) => {
+        delete next[key];
+      });
+      return next;
+    });
+    if (serverMessages.length > 0) setServerMessages([]);
+  }
+
+  function handleCategoryChange(categoryId) {
+    const selected = categories.find((category) => category.id === categoryId);
+    const nextType =
+      selected?.type === "accessory"
+        ? "accessory"
+        : selected?.type === "laptop"
+          ? "laptop"
+          : undefined;
+    setValues((current) => ({
+      ...current,
+      categoryId,
+      ...(nextType ? { type: nextType } : {}),
+    }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.categoryId;
+      if (nextType && nextType !== values.type) {
+        SPEC_FIELD_KEYS.forEach((key) => {
+          delete next[key];
+        });
+      }
+      return next;
+    });
+    if (serverMessages.length > 0) setServerMessages([]);
   }
 
   function updateAdditional(index, key, value) {
@@ -481,7 +568,7 @@ function ProductForm({
       next.description = "Keep the full description under 5,000 characters.";
     }
 
-    SPEC_FIELDS.forEach(({ key }) => {
+    activeSpecFields.forEach(({ key }) => {
       if (String(values[key] || "").trim().length > 160) {
         next[key] = "Keep this specification under 160 characters.";
       }
@@ -667,6 +754,17 @@ function ProductForm({
       isPrimary: index === 0,
     }));
 
+    const specifications = {};
+    activeSpecFields.forEach(({ key }) => {
+      specifications[key] = String(values[key] || "").trim();
+    });
+    specifications.additional = values.additional
+      .filter((row) => row.label.trim() && row.value.trim())
+      .map((row) => ({
+        label: row.label.trim(),
+        value: row.value.trim(),
+      }));
+
     const payload = {
       name: cleanName,
       sku: values.sku.trim().toUpperCase(),
@@ -676,22 +774,7 @@ function ProductForm({
       condition: values.condition,
       shortDescription: values.shortDescription.trim(),
       description: values.description.trim(),
-      specifications: {
-        processor: values.processor.trim(),
-        ram: values.ram.trim(),
-        storage: values.storage.trim(),
-        graphics: values.graphics.trim(),
-        display: values.display.trim(),
-        operatingSystem: values.operatingSystem.trim(),
-        connectivity: values.connectivity.trim(),
-        battery: values.battery.trim(),
-        additional: values.additional
-          .filter((row) => row.label.trim() && row.value.trim())
-          .map((row) => ({
-            label: row.label.trim(),
-            value: row.value.trim(),
-          })),
-      },
+      specifications,
       retailPrice: Number(values.price),
       wholesalePrice: Number(values.wholesalePrice),
       salePrice: String(values.salePrice ?? "").trim() === ""
@@ -895,14 +978,16 @@ function ProductForm({
                 error={errors.categoryId}
                 hint={
                   categoryOptions.length === 0
-                    ? "No categories exist for this type yet — add one under Categories."
-                    : undefined
+                    ? "No categories exist yet — add one under Categories."
+                    : "Changing the category switches the specification fields to match its type."
                 }
               >
                 <select
                   id="product-category"
                   value={values.categoryId}
-                  onChange={(event) => setField("categoryId", event.target.value)}
+                  onChange={(event) =>
+                    handleCategoryChange(event.target.value)
+                  }
                   aria-invalid={Boolean(errors.categoryId)}
                   aria-describedby={
                     errors.categoryId ? "product-category-error" : undefined
@@ -1004,16 +1089,19 @@ function ProductForm({
                 >
                   Specifications
                 </h2>
-                <p className="mt-0.5 text-[11.5px] text-ink-500">
+                <p
+                  data-testid="spec-section-description"
+                  className="mt-0.5 text-[11.5px] text-ink-500"
+                >
                   {isLaptop
-                    ? "Recommended for laptops — these appear as the key specs on the product page."
-                    : "Optional for accessories — use them for material, capacity or compatibility."}
+                    ? "Laptop specifications — these appear as the key specs on the product page and cards."
+                    : "Accessory specifications — these replace laptop fields and appear on the product page and cards."}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {SPEC_FIELDS.map((field) => {
+              {activeSpecFields.map((field) => {
                 const id = `spec-${field.key}`;
                 return (
                   <FormField
@@ -1026,6 +1114,7 @@ function ProductForm({
                   >
                     <input
                       id={id}
+                      name={`spec-${field.key}`}
                       type="text"
                       value={values[field.key] || ""}
                       onChange={(event) =>
@@ -1222,12 +1311,12 @@ function ProductForm({
                 </button>
               </div>
 
-              {isLaptop && (
+              {highlightSuggestions.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                   <span className="text-[10.5px] font-bold uppercase tracking-wide text-ink-400">
                     Quick add:
                   </span>
-                  {HIGHLIGHT_SUGGESTIONS.map((suggestion) => {
+                  {highlightSuggestions.map((suggestion) => {
                     const added = values.highlights.some(
                       (entry) =>
                         entry.trim().toLowerCase() === suggestion.toLowerCase(),
@@ -1267,7 +1356,11 @@ function ProductForm({
                         onChange={(event) =>
                           updateHighlight(index, event.target.value)
                         }
-                        placeholder="e.g. Core i7 · 16GB RAM · 512GB SSD"
+                        placeholder={
+                          isLaptop
+                            ? "e.g. Core i7 · 16GB RAM · 512GB SSD"
+                            : "e.g. Bluetooth 5.1 · 1 Year Warranty"
+                        }
                         maxLength={MAX_HIGHLIGHT_LENGTH}
                         aria-label={`Highlight ${index + 1}`}
                         className="field h-9 text-[12px]"

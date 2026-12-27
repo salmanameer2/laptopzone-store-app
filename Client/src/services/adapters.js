@@ -1,8 +1,8 @@
 import {
+  ACCESSORY_SPEC_GROUPS,
   BADGE_TONES,
   BUSINESS,
   PRODUCT_BADGES,
-  SPEC_GROUPS,
 } from "../utils/constants";
 
 /**
@@ -175,28 +175,102 @@ function normalizeSpecifications(rawSpecs) {
   const core = {
     processor: specs.processor || "",
     ram: specs.ram || "",
+    storageType: specs.storageType || "",
+    storageCapacity: specs.storageCapacity || "",
     storage: specs.storage || "",
     graphics: specs.graphics || "",
+    screenSize: specs.screenSize || "",
     display: specs.display || "",
     operatingSystem: specs.operatingSystem || "",
     connectivity: specs.connectivity || "",
     battery: specs.battery || "",
+    accessoryType: specs.accessoryType || "",
+    model: specs.model || "",
+    compatibility: specs.compatibility || "",
+    connectionType: specs.connectionType || "",
+    color: specs.color || "",
+    warranty: specs.warranty || "",
   };
 
   return { ...core, additional };
 }
 
-function buildSpecEntries(specs) {
+function buildLaptopSpecEntries(specs) {
   const entries = [];
-  SPEC_GROUPS.forEach(({ group, fields }) => {
+  const push = (group, label, value) => {
+    if (value) entries.push({ group, label, value });
+  };
+
+  push("Processor", "Processor", specs.processor);
+  push("Memory", "Memory (RAM)", specs.ram);
+
+  if (specs.storageType || specs.storageCapacity) {
+    push("Storage", "Storage type", specs.storageType);
+    push("Storage", "Storage capacity", specs.storageCapacity);
+  } else {
+    // Legacy combined storage field from existing products.
+    push("Storage", "Storage", specs.storage);
+  }
+
+  if (specs.screenSize) {
+    push("Display", "Screen size", specs.screenSize);
+  } else {
+    // Legacy combined display field from existing products.
+    push("Display", "Display", specs.display);
+  }
+
+  push("Graphics", "Graphics", specs.graphics);
+  push("Operating System", "Operating system", specs.operatingSystem);
+  push("Connectivity", "Connectivity", specs.connectivity);
+  push("Battery", "Battery", specs.battery);
+  return entries;
+}
+
+function buildAccessorySpecEntries(specs) {
+  const entries = [];
+  ACCESSORY_SPEC_GROUPS.forEach(({ group, fields }) => {
     fields.forEach(({ key, label }) => {
       if (specs[key]) entries.push({ group, label, value: specs[key] });
     });
   });
+  return entries;
+}
+
+function buildSpecEntries(specs, type = "laptop") {
+  const entries =
+    type === "accessory"
+      ? buildAccessorySpecEntries(specs)
+      : buildLaptopSpecEntries(specs);
   specs.additional.forEach((entry) => {
     entries.push({ group: "Other", label: entry.label, value: entry.value });
   });
   return entries;
+}
+
+function buildShortSpecs(specs, type) {
+  if (type === "accessory") {
+    return [
+      specs.accessoryType,
+      specs.model,
+      specs.compatibility,
+      specs.connectionType,
+      specs.color,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  const storage =
+    specs.storageType || specs.storageCapacity
+      ? [specs.storageType, specs.storageCapacity].filter(Boolean).join(" ")
+      : specs.storage;
+  return [
+    specs.processor,
+    specs.ram,
+    storage,
+    specs.screenSize || specs.display || specs.graphics,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function normalizeBadgeList(rawBadges) {
@@ -223,6 +297,11 @@ function normalizeProduct(raw, { admin = false } = {}) {
   if (!raw || typeof raw !== "object") return null;
 
   const category = normalizeCategoryRef(raw.category);
+  const type =
+    TYPE_KEY_BY_TITLE[raw.type] ||
+    normalizeKey(raw.type) ||
+    normalizeKey(category.type) ||
+    "laptop";
   const images = normalizeImages(raw.images, { includePrivate: admin });
   const specifications = normalizeSpecifications(raw.specifications);
   const retailPrice = Number(raw.retailPrice) || 0;
@@ -241,14 +320,7 @@ function normalizeProduct(raw, { admin = false } = {}) {
     : 0;
   const badges = normalizeBadgeList(raw.badges);
   const highlights = normalizeHighlights(raw.highlights);
-  const shortSpecs = [
-    specifications.processor,
-    specifications.ram,
-    specifications.storage,
-    specifications.display || specifications.graphics,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const shortSpecs = buildShortSpecs(specifications, type);
 
   const product = {
     id: String(raw.id || raw._id || ""),
@@ -260,8 +332,8 @@ function normalizeProduct(raw, { admin = false } = {}) {
     categoryName: category.name || "Uncategorised",
     categorySlug: category.slug,
     categoryType: category.type,
-    type: TYPE_KEY_BY_TITLE[raw.type] || normalizeKey(raw.type) || "laptop",
-    typeTitle: raw.type || "Laptop",
+    type,
+    typeTitle: raw.type || (type === "accessory" ? "Accessory" : "Laptop"),
     condition:
       CONDITION_KEY_BY_TITLE[raw.condition] ||
       normalizeKey(raw.condition) ||
@@ -270,15 +342,24 @@ function normalizeProduct(raw, { admin = false } = {}) {
     shortDescription: raw.shortDescription || "",
     description: raw.description || "",
     specifications,
-    specEntries: buildSpecEntries(specifications),
+    specEntries: buildSpecEntries(specifications, type),
     processor: specifications.processor,
     ram: specifications.ram,
+    storageType: specifications.storageType,
+    storageCapacity: specifications.storageCapacity,
     storage: specifications.storage,
     graphics: specifications.graphics,
+    screenSize: specifications.screenSize,
     display: specifications.display,
     operatingSystem: specifications.operatingSystem,
     connectivity: specifications.connectivity,
     battery: specifications.battery,
+    accessoryType: specifications.accessoryType,
+    model: specifications.model,
+    compatibility: specifications.compatibility,
+    connectionType: specifications.connectionType,
+    color: specifications.color,
+    warranty: specifications.warranty,
     additionalSpecs: specifications.additional,
     retailPrice,
     price,
