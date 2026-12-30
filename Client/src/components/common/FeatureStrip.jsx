@@ -1,7 +1,7 @@
 /**
  * Horizontal row of icon + title + subtitle features.
  * - variant="hero"  : compact 4-item trust row inside the hero
- * - variant="light" : 5-item service strip with dividers on desktop
+ * - variant="light" : service strip with dividers from small screens up
  */
 export default function FeatureStrip({
   items,
@@ -44,7 +44,7 @@ export default function FeatureStrip({
 
   return (
     <div
-      className={`grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-0 ${className}`}
+      className={`grid grid-cols-1 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-0 lg:gap-x-0 ${className}`}
     >
       {items.map((item, index) => {
         const Icon = item.icon;
@@ -52,7 +52,9 @@ export default function FeatureStrip({
           <div
             key={item.title}
             className={`flex items-start gap-3 ${
-              index > 0 ? "lg:border-l lg:border-line lg:pl-6" : ""
+              index > 0
+                ? "sm:border-l sm:border-line sm:pl-4 lg:pl-6"
+                : ""
             }`}
           >
             <Icon

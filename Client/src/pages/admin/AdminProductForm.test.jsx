@@ -65,6 +65,8 @@ const LAPTOP_FIELD_LABELS = [
   /^Graphics/i,
   /^Screen size/i,
   /^Operating system/i,
+  /^Connectivity/i,
+  /^Battery/i,
 ];
 
 const ACCESSORY_FIELD_LABELS = [
@@ -74,6 +76,8 @@ const ACCESSORY_FIELD_LABELS = [
   /^Connection type/i,
   /^Color/i,
   /^Warranty/i,
+  /^Material/i,
+  /^Features/i,
 ];
 
 beforeEach(() => {
@@ -162,6 +166,17 @@ describe("AdminProductForm category-specific specifications", () => {
     expectLaptopFields(true);
     expectAccessoryFields(false);
 
+    // Description guidance and placeholders are type-specific.
+    expect(screen.getByLabelText(/^Short description/i).placeholder).toContain(
+      "Core i7",
+    );
+    expect(screen.getByLabelText(/^Full description/i).placeholder).toContain(
+      "processor",
+    );
+    expect(screen.getByLabelText(/^Short description/i).placeholder).not.toContain(
+      "70-day battery",
+    );
+
     // Selecting an accessory category updates both the type and visible specs.
     changeField(/^Category/i, "cat-accessories");
     expect(
@@ -171,6 +186,18 @@ describe("AdminProductForm category-specific specifications", () => {
     ).toBe("true");
     expectLaptopFields(false);
     expectAccessoryFields(true);
+    expect(screen.getByLabelText(/^Short description/i).placeholder).toContain(
+      "Wireless mouse",
+    );
+    expect(
+      screen.getByLabelText(/^Short description/i).placeholder,
+    ).not.toContain("Core i7");
+    expect(screen.getByLabelText(/^Full description/i).placeholder).toContain(
+      "compatibility",
+    );
+    expect(screen.getByLabelText(/^Full description/i).placeholder).not.toContain(
+      "processor",
+    );
 
     // Toggling the type moves back to laptop specs and clears the mismatch.
     fireEvent.click(screen.getByRole("button", { name: "Laptop" }));
@@ -208,6 +235,8 @@ describe("AdminProductForm category-specific specifications", () => {
     changeField(/^Compatibility/i, "Windows, macOS, Linux");
     changeField(/^Connection type/i, "Bluetooth 5.1 / USB-C");
     changeField(/^Color/i, "Graphite");
+    changeField(/^Material/i, "Recycled plastic");
+    changeField(/^Features/i, "Silent clicks, 4000 DPI");
     changeField(/^Warranty/i, "1 Year Official Warranty");
 
     fireEvent.click(screen.getByRole("button", { name: /Add Product/i }));
@@ -226,6 +255,8 @@ describe("AdminProductForm category-specific specifications", () => {
       connectionType: "Bluetooth 5.1 / USB-C",
       color: "Graphite",
       warranty: "1 Year Official Warranty",
+      material: "Recycled plastic",
+      features: "Silent clicks, 4000 DPI",
       additional: [],
     });
     for (const laptopKey of [
@@ -265,6 +296,8 @@ describe("AdminProductForm category-specific specifications", () => {
     changeField(/^Graphics/i, "Intel Arc Graphics");
     changeField(/^Screen size/i, "14-inch 2.8K OLED");
     changeField(/^Operating system/i, "Windows 11 Pro");
+    changeField(/^Connectivity/i, "Wi-Fi 6E, Bluetooth 5.3");
+    changeField(/^Battery/i, "72Wh");
 
     fireEvent.click(screen.getByRole("button", { name: /Add Product/i }));
 
@@ -280,6 +313,8 @@ describe("AdminProductForm category-specific specifications", () => {
       graphics: "Intel Arc Graphics",
       screenSize: "14-inch 2.8K OLED",
       operatingSystem: "Windows 11 Pro",
+      connectivity: "Wi-Fi 6E, Bluetooth 5.3",
+      battery: "72Wh",
       additional: [],
     });
     for (const key of [
@@ -289,10 +324,10 @@ describe("AdminProductForm category-specific specifications", () => {
       "connectionType",
       "color",
       "warranty",
+      "material",
+      "features",
       "storage",
       "display",
-      "connectivity",
-      "battery",
     ]) {
       expect(payload.specifications).not.toHaveProperty(key);
     }
@@ -350,6 +385,8 @@ describe("AdminProductForm category-specific specifications", () => {
           compatibility: "Windows, macOS, Linux",
           connectionType: "Bluetooth 5.1 / USB-C",
           color: "Graphite",
+          material: "Recycled plastic",
+          features: "Silent clicks, 4000 DPI",
           warranty: "1 Year Official Warranty",
           additional: [{ label: "Battery", value: "70 days" }],
         },
@@ -371,6 +408,10 @@ describe("AdminProductForm category-specific specifications", () => {
     );
     expect(screen.getByLabelText(/^Model/i).value).toBe("MX Master 3S");
     expect(screen.getByLabelText(/^Compatibility/i).value).toContain("macOS");
+    expect(screen.getByLabelText(/^Material/i).value).toBe("Recycled plastic");
+    expect(screen.getByLabelText(/^Features/i).value).toBe(
+      "Silent clicks, 4000 DPI",
+    );
 
     changeField(/^Model/i, "MX Master 3S for Business");
     fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
@@ -385,6 +426,8 @@ describe("AdminProductForm category-specific specifications", () => {
       compatibility: "Windows, macOS, Linux",
       connectionType: "Bluetooth 5.1 / USB-C",
       color: "Graphite",
+      material: "Recycled plastic",
+      features: "Silent clicks, 4000 DPI",
       warranty: "1 Year Official Warranty",
       additional: [{ label: "Battery", value: "70 days" }],
     });
@@ -434,10 +477,11 @@ describe("AdminProductForm category-specific specifications", () => {
     expect(screen.getByLabelText(/^Screen size/i).value).toBe(
       "15.6-inch Full HD",
     );
+    expect(screen.getByLabelText(/^Connectivity/i).value).toBe("Wi-Fi 6");
+    expect(screen.getByLabelText(/^Battery/i).value).toBe("60Wh");
     // Legacy-only fields are not shown as duplicate inputs.
     expect(screen.queryByLabelText(/^Display$/i)).toBeNull();
-    expect(screen.queryByLabelText(/^Connectivity$/i)).toBeNull();
-    expect(screen.queryByLabelText(/^Battery$/i)).toBeNull();
+    expect(screen.queryByLabelText(/^Storage$/i)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
 
@@ -445,9 +489,64 @@ describe("AdminProductForm category-specific specifications", () => {
     const payload = mocks.updateProduct.mock.calls[0][1];
     expect(payload.specifications.storageCapacity).toBe("1TB NVMe SSD");
     expect(payload.specifications.screenSize).toBe("15.6-inch Full HD");
+    expect(payload.specifications.connectivity).toBe("Wi-Fi 6");
+    expect(payload.specifications.battery).toBe("60Wh");
     expect(payload.specifications).not.toHaveProperty("storage");
     expect(payload.specifications).not.toHaveProperty("display");
-    expect(payload.specifications).not.toHaveProperty("connectivity");
-    expect(payload.specifications).not.toHaveProperty("battery");
+    expect(payload.specifications).not.toHaveProperty("accessoryType");
+  });
+
+  it("omits blank fields of the new type when changing an existing product's type", async () => {
+    mocks.fetchAdminProduct.mockResolvedValue(
+      normalizeAdminProduct({
+        id: "prod-laptop",
+        name: "Lenovo ThinkPad T14",
+        slug: "lenovo-thinkpad-t14",
+        sku: "LZ-T14",
+        brand: "Lenovo",
+        category: {
+          id: "cat-laptops",
+          name: "Gaming Laptops",
+          slug: "gaming-laptops",
+          type: "Laptop",
+        },
+        type: "Laptop",
+        condition: "New",
+        retailPrice: 250000,
+        wholesalePrice: 220000,
+        status: "Draft",
+        images: [{ url: "/images/t14.jpg", isPrimary: true }],
+        specifications: {
+          processor: "Intel Core Ultra 7",
+          ram: "16GB DDR5",
+          storageType: "NVMe SSD",
+          storageCapacity: "512GB",
+          additional: [{ label: "Ports", value: "2x Thunderbolt 4" }],
+        },
+      }),
+    );
+
+    renderForm("/admin/products/edit/prod-laptop");
+    await waitForForm();
+
+    fireEvent.click(screen.getByRole("button", { name: "Accessory" }));
+    expectLaptopFields(false);
+    expectAccessoryFields(true);
+    changeField(/^Category/i, "cat-accessories");
+    changeField(/^Accessory type/i, "Wireless Mouse");
+
+    fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+    await waitFor(() => expect(mocks.updateProduct).toHaveBeenCalledTimes(1));
+    const payload = mocks.updateProduct.mock.calls[0][1];
+    expect(payload.type).toBe("accessory");
+    // Only the filled accessory field is sent; blank accessory fields are
+    // omitted so unrelated stored data is preserved by the backend merge.
+    expect(payload.specifications).toEqual({
+      accessoryType: "Wireless Mouse",
+      additional: [{ label: "Ports", value: "2x Thunderbolt 4" }],
+    });
+    expect(payload.specifications).not.toHaveProperty("model");
+    expect(payload.specifications).not.toHaveProperty("processor");
   });
 });

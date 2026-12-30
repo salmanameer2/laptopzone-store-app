@@ -15,7 +15,7 @@ export default function AdminNotFound() {
         title="Page Not Found"
         description="The admin page you're looking for doesn't exist or may have moved."
       />
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-subtle">
+      <div className="rounded-2xl border border-line bg-card p-5 shadow-subtle">
         <EmptyState
           icon={Compass}
           title="404 — nothing here"

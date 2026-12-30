@@ -63,7 +63,7 @@ export default function AdminSidebar({ onNavigate, onClose }) {
   };
 
   return (
-    <aside className="flex h-full w-[264px] flex-col bg-linear-to-b from-graphite via-navy to-dark text-white">
+    <aside className="flex h-full w-[264px] flex-col bg-linear-to-b from-[#1d1f24] via-[#24272c] to-[#14161a] text-white">
       {/* Brand */}
       <div className="flex h-[68px] shrink-0 items-center justify-between gap-2 border-b border-white/10 px-5">
         <Logo to="/admin" inverse compact onClick={onNavigate} />
@@ -123,7 +123,7 @@ export default function AdminSidebar({ onNavigate, onClose }) {
                               className={`grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[10px] font-extrabold leading-none ${
                                 item.badge === "stock"
                                   ? "bg-amber-400/20 text-amber-200"
-                                  : "bg-brand text-white"
+                                  : "bg-brand text-on-brand"
                               }`}
                             >
                               {count > 99 ? "99+" : count}

@@ -54,7 +54,7 @@ function ProductGridSkeleton() {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="animate-pulse rounded-2xl border border-line bg-white p-3"
+          className="animate-pulse rounded-2xl border border-line bg-card p-3"
         >
           <div className="aspect-[5/4] rounded-xl bg-surface" />
           <div className="mt-3 h-2.5 w-1/3 rounded-full bg-surface" />
@@ -527,7 +527,7 @@ export default function ProductListing({
                 className={`h-10 shrink-0 rounded-full px-5 text-[12px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 ${
                   active
                     ? "bg-dark text-white shadow-cta"
-                    : "border border-line bg-white text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
+                    : "border border-line bg-card text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
                 }`}
               >
                 {option.label}
@@ -558,12 +558,12 @@ export default function ProductListing({
                 onClick={() => setMobileFiltersOpen((open) => !open)}
                 aria-expanded={mobileFiltersOpen}
                 aria-controls="mobile-filters-panel"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-[12px] font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand lg:hidden"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-4 text-[12px] font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand lg:hidden"
               >
                 <SlidersHorizontal className="size-3.5" aria-hidden="true" />
                 Filters
                 {activeChips.length > 0 && (
-                  <span className="grid size-5 place-items-center rounded-full bg-brand text-[10px] font-bold text-white">
+                  <span className="grid size-5 place-items-center rounded-full bg-brand text-[10px] font-bold text-on-brand">
                     {activeChips.length}
                   </span>
                 )}
@@ -639,10 +639,10 @@ export default function ProductListing({
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="group inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-light py-1.5 pl-3 pr-2 text-[11px] font-bold text-brand transition-colors hover:border-brand/40 hover:bg-brand hover:text-white"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-light py-1.5 pl-3 pr-2 text-[11px] font-bold text-brand transition-colors hover:border-brand/40 hover:bg-brand hover:text-on-brand"
                 >
                   {chip.label}
-                  <span className="grid size-4 place-items-center rounded-full bg-white/70 text-brand transition-colors group-hover:bg-white/25 group-hover:text-white">
+                  <span className="grid size-4 place-items-center rounded-full bg-card/70 text-brand transition-colors group-hover:bg-white/25 group-hover:text-on-brand">
                     <X className="size-2.5" strokeWidth={3} aria-hidden="true" />
                   </span>
                   <span className="sr-only">Remove filter</span>
@@ -663,7 +663,7 @@ export default function ProductListing({
 
           {status === "error" && (
             <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
-              <span className="grid size-14 place-items-center rounded-full bg-white text-ink-400 shadow-soft">
+              <span className="grid size-14 place-items-center rounded-full bg-card text-ink-400 shadow-soft">
                 {error?.isServerUnavailable ? (
                   <WifiOff className="size-6" aria-hidden="true" />
                 ) : (

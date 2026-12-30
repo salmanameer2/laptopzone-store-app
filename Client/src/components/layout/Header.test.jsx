@@ -3,13 +3,16 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Header from "./Header";
 import CustomerLayout from "./CustomerLayout";
+import ThemeProvider from "../../context/ThemeProvider";
 import { NAV_LINKS } from "../../utils/constants";
 
 function renderHeader(initialEntry = "/") {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Header />
-    </MemoryRouter>,
+    <ThemeProvider>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Header />
+      </MemoryRouter>
+    </ThemeProvider>,
   );
 }
 
@@ -177,16 +180,41 @@ describe("Header", () => {
     expect(document.getElementById("mobile-navigation")).toBeNull();
   });
 
+  it("renders the theme toggle in the header and switches theme on click", () => {
+    window.localStorage.clear();
+    renderHeader("/");
+
+    const darkToggle = within(getHeader(document.body)).getByRole("button", {
+      name: "Switch to dark mode",
+    });
+    expect(darkToggle.querySelector("svg").classList.contains("lucide-sun")).toBe(true);
+
+    fireEvent.click(darkToggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("laptopzone-theme")).toBe("dark");
+
+    const lightToggle = within(getHeader(document.body)).getByRole("button", {
+      name: "Switch to light mode",
+    });
+    expect(lightToggle.querySelector("svg").classList.contains("lucide-moon")).toBe(true);
+
+    fireEvent.click(lightToggle);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(window.localStorage.getItem("laptopzone-theme")).toBe("light");
+  });
+
   it("renders only once inside the customer layout", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     render(
-      <MemoryRouter initialEntries={["/about"]}>
-        <Routes>
-          <Route element={<CustomerLayout />}>
-            <Route path="/about" element={<p>About page</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
+      <ThemeProvider>
+        <MemoryRouter initialEntries={["/about"]}>
+          <Routes>
+            <Route element={<CustomerLayout />}>
+              <Route path="/about" element={<p>About page</p>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     expect(screen.getAllByRole("banner")).toHaveLength(1);

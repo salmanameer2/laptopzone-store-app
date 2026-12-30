@@ -187,8 +187,13 @@ behavior.
 
 ## Tests
 
-`npm test` currently runs **73 Vitest tests across 14 files**:
+`npm test` currently runs **114 Vitest tests across 21 files**:
 
+- `src/context/ThemeProvider.test.jsx` — system-preference detection, saved
+  theme restore, instant toggle + icon/label swap, localStorage persistence,
+  live OS-change following, cross-tab sync, and theme-color meta updates.
+- `src/components/layout/Header.test.jsx` — navbar, active links, scroll
+  capsule, mobile menu, and the header theme toggle.
 - `src/services/uploadService.test.js` — validation, signature checks, XHR
   progress, error/timeout/abort mapping, cleanup calls, and rejection of
   non-product/category public IDs (including legacy hero IDs).

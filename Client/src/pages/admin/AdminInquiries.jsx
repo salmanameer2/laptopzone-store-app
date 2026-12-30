@@ -35,7 +35,7 @@ import {
 } from "../../utils/adminConfig";
 
 const CARD =
-  "rounded-2xl border border-line bg-white shadow-subtle";
+  "rounded-2xl border border-line bg-card shadow-subtle";
 
 const INITIAL_FILTERS = {
   query: "",
@@ -558,7 +558,7 @@ export default function AdminInquiries() {
                           title={
                             inquiry.read ? "Mark as unread" : "Mark as read"
                           }
-                          className={`grid size-8 place-items-center rounded-lg border bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55 ${
+                          className={`grid size-8 place-items-center rounded-lg border bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55 ${
                             inquiry.read
                               ? "border-line text-ink-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600"
                               : "border-brand/25 text-brand hover:bg-brand-light"
@@ -578,7 +578,7 @@ export default function AdminInquiries() {
                         <Link
                           to={`/admin/inquiries/${inquiry.id}`}
                           aria-label={`View inquiry from ${inquiry.name}`}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:bg-brand-light hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:bg-brand-light hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           <Eye className="size-3.5" aria-hidden="true" />
                           View

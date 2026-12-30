@@ -1,23 +1,7 @@
-import {
-  CreditCard,
-  Headset,
-  RotateCcw,
-  ShieldCheck,
-  Truck,
-} from "lucide-react";
+import { Headset, RotateCcw, ShieldCheck } from "lucide-react";
 import FeatureStrip from "../common/FeatureStrip";
 
 const SERVICES = [
-  {
-    icon: Truck,
-    title: "Free Shipping",
-    subtitle: "Across Lahore",
-  },
-  {
-    icon: CreditCard,
-    title: "Easy EMI Options",
-    subtitle: "On selected bank cards",
-  },
   {
     icon: RotateCcw,
     title: "7-Day Returns",
@@ -36,12 +20,12 @@ const SERVICES = [
 ];
 
 /**
- * Five-item service strip shown between the promo banners and testimonials.
+ * Three-item service strip shown between the promo banners and testimonials.
  */
 export default function ServiceStrip() {
   return (
     <section aria-label="Our services" className="container-x py-8 sm:py-9">
-      <div className="rounded-2xl border border-line bg-white px-5 py-6 shadow-subtle sm:px-7">
+      <div className="rounded-2xl border border-line bg-card px-5 py-6 shadow-subtle sm:px-7">
         <FeatureStrip items={SERVICES} variant="light" />
       </div>
     </section>

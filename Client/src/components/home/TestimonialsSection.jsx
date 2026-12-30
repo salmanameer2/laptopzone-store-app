@@ -72,7 +72,7 @@ export default function TestimonialsSection() {
             {testimonials.map((testimonial, index) => (
               <figure
                 key={testimonial.id}
-                className="flex min-w-[84%] snap-start flex-col rounded-2xl border border-line bg-white p-5 shadow-subtle sm:min-w-[46%] lg:min-w-0"
+                className="flex min-w-[84%] snap-start flex-col rounded-2xl border border-line bg-card p-5 shadow-subtle sm:min-w-[46%] lg:min-w-0"
               >
                 <Quote
                   className="size-6 shrink-0 text-brand/25"

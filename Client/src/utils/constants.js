@@ -102,6 +102,18 @@ export const LAPTOP_SPEC_GROUPS = [
     group: "Operating System",
     fields: [{ key: "operatingSystem", label: "Operating system", placeholder: "e.g. Windows 11 Home" }],
   },
+  {
+    group: "Connectivity",
+    fields: [
+      { key: "connectivity", label: "Connectivity", placeholder: "e.g. Wi-Fi 6E, Bluetooth 5.3, USB-C" },
+    ],
+  },
+  {
+    group: "Battery",
+    fields: [
+      { key: "battery", label: "Battery", placeholder: "e.g. 72Wh, up to 12 hours" },
+    ],
+  },
 ];
 
 export const ACCESSORY_SPEC_GROUPS = [
@@ -126,7 +138,16 @@ export const ACCESSORY_SPEC_GROUPS = [
   },
   {
     group: "Appearance",
-    fields: [{ key: "color", label: "Color", placeholder: "e.g. Graphite" }],
+    fields: [
+      { key: "color", label: "Color", placeholder: "e.g. Graphite" },
+      { key: "material", label: "Material", placeholder: "e.g. ABS plastic, aluminium, vegan leather" },
+    ],
+  },
+  {
+    group: "Features",
+    fields: [
+      { key: "features", label: "Features", placeholder: "e.g. Silent clicks, 4000 DPI, 70-day battery" },
+    ],
   },
   {
     group: "Warranty",
@@ -151,25 +172,40 @@ export const LEGACY_SPEC_FIELD_KEYS = [
   "battery",
 ];
 
-export const SPEC_FIELD_KEYS = [
+export const LAPTOP_SPEC_FIELD_KEYS = [
   "processor",
   "ram",
   "storageType",
   "storageCapacity",
-  "storage",
   "graphics",
   "screenSize",
-  "display",
   "operatingSystem",
   "connectivity",
   "battery",
+  "storage",
+  "display",
+];
+
+export const ACCESSORY_SPEC_FIELD_KEYS = [
   "accessoryType",
   "model",
   "compatibility",
   "connectionType",
   "color",
   "warranty",
+  "material",
+  "features",
 ];
+
+export const SPEC_FIELD_KEYS = [
+  ...LAPTOP_SPEC_FIELD_KEYS,
+  ...ACCESSORY_SPEC_FIELD_KEYS,
+];
+
+export const SPEC_FIELD_KEYS_BY_TYPE = {
+  laptop: LAPTOP_SPEC_FIELD_KEYS,
+  accessory: ACCESSORY_SPEC_FIELD_KEYS,
+};
 
 // Products with stock at or below this number are shown as "Only X left".
 export const LOW_STOCK_THRESHOLD = 5;

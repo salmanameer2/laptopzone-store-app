@@ -13,7 +13,7 @@ export default function PageHeader({
   breadcrumb = [],
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-line bg-linear-to-b from-hero via-surface to-white">
+    <section className="relative overflow-hidden border-b border-line bg-linear-to-b from-hero via-surface to-page">
       <div
         className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-brand/10 blur-3xl"
         aria-hidden="true"

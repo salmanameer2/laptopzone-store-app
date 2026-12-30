@@ -30,7 +30,7 @@ export default function ProductCard({ product, className = "" }) {
 
   return (
     <article
-      className={`group flex h-full flex-col rounded-2xl border border-line bg-white p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card sm:p-3 ${className}`}
+      className={`group flex h-full flex-col rounded-2xl border border-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card sm:p-3 ${className}`}
     >
       <div className="relative overflow-hidden rounded-xl bg-surface">
         <Link
@@ -79,7 +79,7 @@ export default function ProductCard({ product, className = "" }) {
               : `Save ${product.name} to your saved items`
           }
           title={saved ? "Saved" : "Save for later"}
-          className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/95 text-ink-500 shadow-soft backdrop-blur transition-all duration-200 hover:text-rose-500 active:scale-90"
+          className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-card/95 text-ink-500 shadow-soft backdrop-blur transition-all duration-200 hover:text-rose-500 active:scale-90"
         >
           <Heart
             className={`size-4 transition-colors ${

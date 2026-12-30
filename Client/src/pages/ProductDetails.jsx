@@ -237,7 +237,7 @@ export default function ProductDetails() {
               : error?.message ||
                 "Please check your connection and try again. If the problem continues, message us on WhatsApp."
           }
-          className="mx-auto max-w-2xl bg-white"
+          className="mx-auto max-w-2xl bg-card"
           action={
             <div className="flex flex-wrap justify-center gap-2.5">
               {!notFound && (
@@ -288,7 +288,7 @@ export default function ProductDetails() {
   return (
     <>
       {/* Gallery + summary */}
-      <section className="relative overflow-hidden border-b border-line/70 bg-linear-to-b from-hero via-white to-white">
+      <section className="relative overflow-hidden border-b border-line/70 bg-linear-to-b from-hero via-page to-page">
         <div
           className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-violet/10 blur-3xl"
           aria-hidden="true"
@@ -576,7 +576,7 @@ export default function ProductDetails() {
                 store hours.
               </p>
 
-              <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-white p-3">
+              <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
                 <img
                   src={productImage}
                   alt={`${product.name}${product.brand ? ` by ${product.brand}` : ""}`}
@@ -595,7 +595,7 @@ export default function ProductDetails() {
 
               <ul className="mt-5 space-y-3 text-[12.5px] text-ink-600">
                 <li className="flex items-center gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-whatsapp-dark shadow-soft">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-whatsapp-dark shadow-soft">
                     <FaWhatsapp className="size-4" aria-hidden="true" />
                   </span>
                   <a
@@ -608,7 +608,7 @@ export default function ProductDetails() {
                   </a>
                 </li>
                 <li className="flex items-center gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand shadow-soft">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-brand shadow-soft">
                     <Phone className="size-3.5" aria-hidden="true" />
                   </span>
                   <a
@@ -619,7 +619,7 @@ export default function ProductDetails() {
                   </a>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand shadow-soft">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-card text-brand shadow-soft">
                     <Clock className="size-3.5" aria-hidden="true" />
                   </span>
                   <span className="leading-relaxed">
@@ -636,7 +636,7 @@ export default function ProductDetails() {
               </ul>
             </div>
 
-            <div className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-7">
+            <div className="rounded-3xl border border-line bg-card p-5 shadow-card sm:p-7">
               <InquiryForm
                 key={product.id}
                 inquiryType="Product"

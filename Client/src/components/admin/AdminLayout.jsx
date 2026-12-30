@@ -56,7 +56,7 @@ export default function AdminLayout() {
               type="button"
               aria-label="Close navigation overlay"
               onClick={closeNav}
-              className="absolute inset-0 bg-ink/55 backdrop-blur-sm"
+              className="absolute inset-0 bg-scrim/55 backdrop-blur-sm"
             />
             <div className="animate-slide-in-left absolute inset-y-0 left-0 shadow-hero">
               <AdminSidebar onClose={closeNav} onNavigate={closeNav} />

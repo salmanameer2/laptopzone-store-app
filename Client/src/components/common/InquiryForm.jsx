@@ -299,7 +299,7 @@ export default function InquiryForm({
         className={`flex flex-col items-center rounded-2xl border border-success/20 bg-emerald-50/70 px-6 py-10 text-center ${className}`}
         role="status"
       >
-        <span className="grid size-14 place-items-center rounded-full bg-white text-success shadow-soft">
+        <span className="grid size-14 place-items-center rounded-full bg-card text-success shadow-soft">
           <CheckCircle2 className="size-7" aria-hidden="true" />
         </span>
         <h3 className="mt-4 text-lg font-extrabold tracking-[-0.01em] text-ink">

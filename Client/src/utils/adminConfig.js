@@ -78,6 +78,8 @@ export const EMPTY_PRODUCT_FORM = {
   graphics: "",
   screenSize: "",
   operatingSystem: "",
+  connectivity: "",
+  battery: "",
   // Accessory specifications
   accessoryType: "",
   model: "",
@@ -85,11 +87,11 @@ export const EMPTY_PRODUCT_FORM = {
   connectionType: "",
   color: "",
   warranty: "",
+  material: "",
+  features: "",
   // Legacy fields retained for existing products
   storage: "",
   display: "",
-  connectivity: "",
-  battery: "",
   additional: [],
   price: "",
   salePrice: "",

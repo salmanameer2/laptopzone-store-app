@@ -54,7 +54,7 @@ export default function ProductGallery({ product }) {
         })()}
 
         {images.length > 1 && (
-          <span className="absolute bottom-3.5 right-3.5 rounded-full bg-ink/70 px-3 py-1 text-[10.5px] font-semibold text-white backdrop-blur sm:bottom-4 sm:right-4">
+          <span className="absolute bottom-3.5 right-3.5 rounded-full bg-dark/80 px-3 py-1 text-[10.5px] font-semibold text-white backdrop-blur sm:bottom-4 sm:right-4">
             {safeIndex + 1} / {images.length}
           </span>
         )}

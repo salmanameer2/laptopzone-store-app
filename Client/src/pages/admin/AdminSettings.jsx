@@ -38,7 +38,7 @@ import {
 import { initialsOf } from "../../utils/admin";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-subtle sm:p-6";
+  "rounded-2xl border border-line bg-card p-5 shadow-subtle sm:p-6";
 
 const MAX_OPENING_HOURS = 10;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1143,7 +1143,7 @@ export default function AdminSettings() {
                         type="button"
                         onClick={() => removeHourRow(index)}
                         aria-label={`Remove opening hours row ${index + 1}`}
-                        className="grid size-9 place-items-center justify-self-end rounded-lg border border-line bg-white text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                        className="grid size-9 place-items-center justify-self-end rounded-lg border border-line bg-card text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -1337,7 +1337,7 @@ export default function AdminSettings() {
               </div>
 
               <div className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-surface/60 p-3.5">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[13px] font-extrabold text-white">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[13px] font-extrabold text-on-brand">
                   {initialsOf(displayName)}
                 </span>
                 <div className="min-w-0">
@@ -1456,7 +1456,7 @@ export default function AdminSettings() {
                   type="button"
                   onClick={handleReset}
                   disabled={!dirty || saving}
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-line bg-white text-[12.5px] font-bold text-ink-700 transition-colors hover:border-ink/25 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] border border-line bg-card text-[12.5px] font-bold text-ink-700 transition-colors hover:border-ink/25 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45"
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Reset Changes

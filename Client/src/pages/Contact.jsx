@@ -119,7 +119,7 @@ export default function Contact() {
             return (
               <article
                 key={card.label}
-                className="flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-subtle transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-card"
+                className="flex h-full flex-col rounded-2xl border border-line bg-card p-5 shadow-subtle transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:shadow-card"
               >
                 <span className="grid size-10 place-items-center rounded-xl bg-brand-light text-brand">
                   <Icon className="size-[18px]" aria-hidden="true" />
@@ -175,7 +175,7 @@ export default function Contact() {
       {/* Form + store info */}
       <section className="container-x pb-11 sm:pb-12">
         <div className="grid items-start gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
-          <div className="rounded-3xl border border-line bg-white p-5 shadow-card sm:p-7">
+          <div className="rounded-3xl border border-line bg-card p-5 shadow-card sm:p-7">
             <p className="text-[10.5px] font-extrabold uppercase tracking-[0.24em] text-brand">
               Send a Message
             </p>
@@ -221,7 +221,7 @@ export default function Contact() {
 
           <div className="flex flex-col gap-5">
             {/* Stylised store card */}
-            <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-subtle">
+            <div className="overflow-hidden rounded-3xl border border-line bg-card shadow-subtle">
               <div className="relative h-44 overflow-hidden bg-hero-2">
                 <div
                   className="absolute inset-0 opacity-70"
@@ -233,18 +233,18 @@ export default function Contact() {
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute -left-10 top-9 h-3 w-[140%] -rotate-12 rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
+                  className="absolute -left-10 top-9 h-3 w-[140%] -rotate-12 rounded-full bg-card/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute -top-6 left-1/3 h-[150%] w-3 rotate-[18deg] rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
+                  className="absolute -top-6 left-1/3 h-[150%] w-3 rotate-[18deg] rounded-full bg-card/90 shadow-[0_0_0_1px_rgba(223,225,230,0.8)]"
                   aria-hidden="true"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-ink-600 shadow-soft backdrop-blur">
+                <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-[10px] font-bold text-ink-600 shadow-soft backdrop-blur">
                   {[business.city, business.country].filter(Boolean).join(" · ")}
                 </span>
                 <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                  <span className="relative grid size-12 place-items-center rounded-full bg-brand text-white shadow-cta-brand ring-4 ring-white">
+                  <span className="relative grid size-12 place-items-center rounded-full bg-brand text-on-brand shadow-cta-brand ring-4 ring-card">
                     <span
                       className="animate-ping-slow absolute inset-0 -z-10 rounded-full bg-brand/50"
                       aria-hidden="true"
@@ -283,8 +283,8 @@ export default function Contact() {
             </div>
 
             {/* Wholesale card */}
-            <div className="rounded-3xl border border-line bg-linear-to-br from-hero via-white to-white p-5 sm:p-6">
-              <span className="grid size-10 place-items-center rounded-xl bg-white text-brand shadow-soft">
+            <div className="rounded-3xl border border-line bg-linear-to-br from-hero via-page to-page p-5 sm:p-6">
+              <span className="grid size-10 place-items-center rounded-xl bg-card text-brand shadow-soft">
                 <HandCoins className="size-[18px]" aria-hidden="true" />
               </span>
               <h3 className="mt-3.5 text-[17px] font-extrabold tracking-[-0.015em] text-ink">
@@ -326,7 +326,7 @@ export default function Contact() {
             {FAQS.map((faq) => (
               <details
                 key={faq.question}
-                className="group rounded-2xl border border-line bg-white px-5 py-4 transition-shadow open:shadow-soft"
+                className="group rounded-2xl border border-line bg-card px-5 py-4 transition-shadow open:shadow-soft"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[13.5px] font-extrabold leading-snug tracking-[-0.01em] text-ink [&::-webkit-details-marker]:hidden">
                   {faq.question}

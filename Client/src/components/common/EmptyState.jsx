@@ -14,7 +14,7 @@ export default function EmptyState({
     <div
       className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center ${className}`}
     >
-      <span className="grid size-14 place-items-center rounded-full bg-white text-ink-400 shadow-soft">
+      <span className="grid size-14 place-items-center rounded-full bg-card text-ink-400 shadow-soft">
         <Icon className="size-6" aria-hidden="true" />
       </span>
       <Heading

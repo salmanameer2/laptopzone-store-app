@@ -46,7 +46,7 @@ import {
 } from "../../services/uploadService";
 
 const CARD =
-  "rounded-2xl border border-line bg-white shadow-subtle";
+  "rounded-2xl border border-line bg-card shadow-subtle";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 200;
@@ -268,7 +268,7 @@ function CategoryFormModal({ category, categories, onClose, onSubmit }) {
             type="submit"
             form="category-form"
             disabled={saving || uploadingImage}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand px-4 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55"
           >
             {(saving || uploadingImage) && (
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -851,7 +851,7 @@ export default function AdminCategories() {
                               ? "Deactivate category"
                               : "Activate category"
                           }
-                          className={`grid size-8 place-items-center rounded-lg border bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50 ${
+                          className={`grid size-8 place-items-center rounded-lg border bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-50 ${
                             isActive
                               ? "border-line text-ink-600 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600"
                               : "border-line text-ink-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-600"
@@ -871,7 +871,7 @@ export default function AdminCategories() {
                           onClick={() => openEdit(category)}
                           aria-label={`Edit ${category.name}`}
                           title="Edit category"
-                          className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="grid size-8 place-items-center rounded-lg border border-line bg-card text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
                         </button>
@@ -880,7 +880,7 @@ export default function AdminCategories() {
                           onClick={() => setPendingDelete(category)}
                           aria-label={`Delete ${category.name}`}
                           title="Delete category"
-                          className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                          className="grid size-8 place-items-center rounded-lg border border-line bg-card text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                         >
                           <Trash2 className="size-3.5" aria-hidden="true" />
                         </button>

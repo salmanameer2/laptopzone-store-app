@@ -272,7 +272,7 @@ export default function CategoryImageField({
             <button
               type="button"
               onClick={clearImage}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3 text-[11.5px] font-bold text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-line bg-card px-3 text-[11.5px] font-bold text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
             >
               <Trash2 className="size-3.5" aria-hidden="true" />
               Remove image
@@ -425,7 +425,7 @@ export default function CategoryImageField({
                       type="button"
                       onClick={retryPending}
                       disabled={isUploading}
-                      className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-brand/25 bg-white px-2.5 text-[11px] font-bold text-brand transition-colors hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-brand/25 bg-card px-2.5 text-[11px] font-bold text-brand transition-colors hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45"
                     >
                       <RefreshCw className="size-3" aria-hidden="true" />
                       Retry upload
@@ -433,7 +433,7 @@ export default function CategoryImageField({
                     <button
                       type="button"
                       onClick={discardPending}
-                      className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[11px] font-bold text-ink-600 transition-colors hover:border-rose-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-line bg-card px-2.5 text-[11px] font-bold text-ink-600 transition-colors hover:border-rose-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                     >
                       <X className="size-3" aria-hidden="true" />
                       Discard

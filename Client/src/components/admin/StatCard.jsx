@@ -45,7 +45,7 @@ export default function StatCard({
   );
 
   const base =
-    "block rounded-2xl border border-line bg-white p-5 shadow-subtle";
+    "block rounded-2xl border border-line bg-card p-5 shadow-subtle";
 
   if (to) {
     return (

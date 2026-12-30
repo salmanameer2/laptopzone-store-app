@@ -110,7 +110,7 @@ export default function SearchOverlay({ open, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex justify-center bg-ink/50 px-3 pt-20 backdrop-blur-sm sm:px-6 sm:pt-28"
+      className="fixed inset-0 z-[90] flex justify-center bg-scrim/50 px-3 pt-20 backdrop-blur-sm sm:px-6 sm:pt-28"
       role="dialog"
       aria-modal="true"
       aria-label="Search products"
@@ -118,7 +118,7 @@ export default function SearchOverlay({ open, onClose }) {
         if (event.target === event.currentTarget) handleClose();
       }}
     >
-      <div className="animate-fade-up h-fit w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-white shadow-hero">
+      <div className="animate-fade-up h-fit w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-card shadow-hero">
         <form
           onSubmit={handleSubmit}
           className="flex items-center gap-2 border-b border-line px-3 py-2 sm:px-4"
@@ -200,7 +200,7 @@ export default function SearchOverlay({ open, onClose }) {
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-card px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
               >
                 <RefreshCw className="size-3.5" aria-hidden="true" />
                 Try again

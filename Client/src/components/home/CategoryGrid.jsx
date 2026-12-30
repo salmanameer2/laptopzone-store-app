@@ -63,7 +63,7 @@ export default function CategoryGrid() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse overflow-hidden rounded-2xl border border-line bg-white"
+              className="animate-pulse overflow-hidden rounded-2xl border border-line bg-card"
             >
               <div className="aspect-[16/10] bg-surface" />
               <div className="space-y-2 px-3.5 pb-4 pt-3">
@@ -89,7 +89,7 @@ export default function CategoryGrid() {
           <button
             type="button"
             onClick={retry}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
           >
             <RefreshCw className="size-3.5" aria-hidden="true" />
             Try again
@@ -99,7 +99,7 @@ export default function CategoryGrid() {
 
       {status === "success" && visible.length === 0 && (
         <div className="mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-white text-ink-400 shadow-soft">
+          <span className="grid size-12 place-items-center rounded-full bg-card text-ink-400 shadow-soft">
             <FolderOpen className="size-5" aria-hidden="true" />
           </span>
           <p className="mt-3 text-sm font-bold text-ink">
@@ -124,7 +124,7 @@ export default function CategoryGrid() {
               <Link
                 key={category.id || category.slug}
                 to={`/products?category=${encodeURIComponent(category.slug)}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-surface">
                   <img
@@ -141,7 +141,7 @@ export default function CategoryGrid() {
                     className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                   />
                   <div
-                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/25 via-transparent to-transparent opacity-70"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent opacity-70"
                     aria-hidden="true"
                   />
                 </div>
@@ -155,7 +155,7 @@ export default function CategoryGrid() {
                       {subtitle}
                     </p>
                   </div>
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition-all duration-200 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition-all duration-200 group-hover:border-brand group-hover:bg-brand group-hover:text-on-brand">
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </span>
                 </div>

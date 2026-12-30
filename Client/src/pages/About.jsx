@@ -105,7 +105,7 @@ export default function About() {
               />
             </div>
 
-            <div className="absolute right-0 top-5 hidden w-[46%] overflow-hidden rounded-2xl border-4 border-white bg-surface shadow-card sm:block">
+            <div className="absolute right-0 top-5 hidden w-[46%] overflow-hidden rounded-2xl border-4 border-card bg-surface shadow-card sm:block">
               <img
                 src="/images/categories/thin-light.jpg"
                 alt="A slim, lightweight laptop ready to travel"
@@ -115,7 +115,7 @@ export default function About() {
               />
             </div>
 
-            <div className="absolute bottom-2 left-3 rounded-2xl border border-white/70 bg-white/95 px-4 py-3 shadow-card backdrop-blur sm:bottom-3 sm:left-5">
+            <div className="absolute bottom-2 left-3 rounded-2xl border border-line bg-card/95 px-4 py-3 shadow-card backdrop-blur sm:bottom-3 sm:left-5">
               <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-brand">
                 Based in
               </p>
@@ -198,7 +198,7 @@ export default function About() {
               return (
                 <article
                   key={value.title}
-                  className="rounded-2xl border border-line bg-white p-5 shadow-subtle transition-all duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-card"
+                  className="rounded-2xl border border-line bg-card p-5 shadow-subtle transition-all duration-300 hover:-translate-y-1 hover:border-brand/20 hover:shadow-card"
                 >
                   <span className="grid size-11 place-items-center rounded-xl bg-brand-light text-brand">
                     <Icon className="size-5" aria-hidden="true" />
@@ -228,7 +228,7 @@ export default function About() {
           {CONDITIONS.map((item) => (
             <article
               key={item.condition}
-              className="flex flex-col rounded-2xl border border-line bg-white p-5 sm:p-6"
+              className="flex flex-col rounded-2xl border border-line bg-card p-5 sm:p-6"
             >
               <div>
                 <ConditionBadge condition={item.condition} />
@@ -249,7 +249,7 @@ export default function About() {
 
       {/* Closing CTA */}
       <section className="container-x pb-14 sm:pb-16">
-        <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-navy via-charcoal to-dark px-6 py-9 text-white shadow-hero sm:px-10 sm:py-11">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-[#24272c] via-[#2a2e35] to-[#14161a] px-6 py-9 text-white shadow-hero sm:px-10 sm:py-11">
           <div
             className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-brand/30 blur-3xl"
             aria-hidden="true"
@@ -287,7 +287,7 @@ export default function About() {
               </a>
               <Link
                 to="/contact"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[13px] font-bold text-ink transition-all duration-200 hover:bg-hero active:scale-[0.98]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-card px-6 text-[13px] font-bold text-ink transition-all duration-200 hover:bg-hero active:scale-[0.98]"
               >
                 Contact Us
               </Link>

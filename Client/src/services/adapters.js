@@ -1,7 +1,9 @@
 import {
+  ACCESSORY_SPEC_FIELD_KEYS,
   ACCESSORY_SPEC_GROUPS,
   BADGE_TONES,
   BUSINESS,
+  LAPTOP_SPEC_FIELD_KEYS,
   PRODUCT_BADGES,
 } from "../utils/constants";
 
@@ -161,7 +163,7 @@ function normalizeCategoryRef(rawCategory) {
   return { id: "", name: "", slug: "", type: "" };
 }
 
-function normalizeSpecifications(rawSpecs) {
+function normalizeSpecifications(rawSpecs, type = "laptop") {
   const specs = rawSpecs && typeof rawSpecs === "object" ? rawSpecs : {};
   const additional = Array.isArray(specs.additional)
     ? specs.additional
@@ -172,25 +174,17 @@ function normalizeSpecifications(rawSpecs) {
         }))
     : [];
 
-  const core = {
-    processor: specs.processor || "",
-    ram: specs.ram || "",
-    storageType: specs.storageType || "",
-    storageCapacity: specs.storageCapacity || "",
-    storage: specs.storage || "",
-    graphics: specs.graphics || "",
-    screenSize: specs.screenSize || "",
-    display: specs.display || "",
-    operatingSystem: specs.operatingSystem || "",
-    connectivity: specs.connectivity || "",
-    battery: specs.battery || "",
-    accessoryType: specs.accessoryType || "",
-    model: specs.model || "",
-    compatibility: specs.compatibility || "",
-    connectionType: specs.connectionType || "",
-    color: specs.color || "",
-    warranty: specs.warranty || "",
-  };
+  // Keep only the fields relevant to the product type so laptop data can
+  // never leak into accessories (or vice versa), even if an old API response
+  // or legacy document contains mixed fields.
+  const keys =
+    type === "accessory"
+      ? ACCESSORY_SPEC_FIELD_KEYS
+      : LAPTOP_SPEC_FIELD_KEYS;
+  const core = {};
+  keys.forEach((key) => {
+    core[key] = specs[key] || "";
+  });
 
   return { ...core, additional };
 }
@@ -255,6 +249,8 @@ function buildShortSpecs(specs, type) {
       specs.compatibility,
       specs.connectionType,
       specs.color,
+      specs.material,
+      specs.features,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -303,7 +299,7 @@ function normalizeProduct(raw, { admin = false } = {}) {
     normalizeKey(category.type) ||
     "laptop";
   const images = normalizeImages(raw.images, { includePrivate: admin });
-  const specifications = normalizeSpecifications(raw.specifications);
+  const specifications = normalizeSpecifications(raw.specifications, type);
   const retailPrice = Number(raw.retailPrice) || 0;
   const rawSalePrice = Number(raw.salePrice);
   const saleActive =
@@ -343,23 +339,30 @@ function normalizeProduct(raw, { admin = false } = {}) {
     description: raw.description || "",
     specifications,
     specEntries: buildSpecEntries(specifications, type),
-    processor: specifications.processor,
-    ram: specifications.ram,
-    storageType: specifications.storageType,
-    storageCapacity: specifications.storageCapacity,
-    storage: specifications.storage,
-    graphics: specifications.graphics,
-    screenSize: specifications.screenSize,
-    display: specifications.display,
-    operatingSystem: specifications.operatingSystem,
-    connectivity: specifications.connectivity,
-    battery: specifications.battery,
-    accessoryType: specifications.accessoryType,
-    model: specifications.model,
-    compatibility: specifications.compatibility,
-    connectionType: specifications.connectionType,
-    color: specifications.color,
-    warranty: specifications.warranty,
+    ...(type === "accessory"
+      ? {
+          accessoryType: specifications.accessoryType,
+          model: specifications.model,
+          compatibility: specifications.compatibility,
+          connectionType: specifications.connectionType,
+          color: specifications.color,
+          warranty: specifications.warranty,
+          material: specifications.material,
+          features: specifications.features,
+        }
+      : {
+          processor: specifications.processor,
+          ram: specifications.ram,
+          storageType: specifications.storageType,
+          storageCapacity: specifications.storageCapacity,
+          storage: specifications.storage,
+          graphics: specifications.graphics,
+          screenSize: specifications.screenSize,
+          display: specifications.display,
+          operatingSystem: specifications.operatingSystem,
+          connectivity: specifications.connectivity,
+          battery: specifications.battery,
+        }),
     additionalSpecs: specifications.additional,
     retailPrice,
     price,

@@ -48,10 +48,10 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy || confirmDisabled}
-            className={`inline-flex h-9 items-center justify-center rounded-[10px] px-4 text-xs font-semibold text-white transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
+            className={`inline-flex h-9 items-center justify-center rounded-[10px] px-4 text-xs font-semibold transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 ${
               danger
-                ? "bg-rose-600 shadow-[0_10px_24px_-12px_rgba(225,29,72,0.8)] hover:bg-rose-700 focus-visible:ring-rose-500/50"
-                : "bg-brand shadow-cta-brand hover:bg-brand-dark focus-visible:ring-brand/50"
+                ? "bg-rose-600 text-white shadow-[0_10px_24px_-12px_rgba(225,29,72,0.8)] hover:bg-rose-700 focus-visible:ring-rose-500/50"
+                : "bg-brand text-on-brand shadow-cta-brand hover:bg-brand-dark focus-visible:ring-brand/50"
             }`}
           >
             {busy ? "Please wait…" : confirmLabel}

@@ -72,7 +72,7 @@ export default function Newsletter() {
               </label>
 
               <div
-                className={`flex items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-[0_16px_40px_-18px_rgba(0,0,0,0.65)] ring-2 transition-colors ${
+                className={`flex items-center gap-2 rounded-full bg-card p-1.5 pl-4 shadow-[0_16px_40px_-18px_rgba(0,0,0,0.65)] ring-2 transition-colors ${
                   status === "error"
                     ? "ring-danger/70"
                     : "ring-transparent focus-within:ring-brand/60"
@@ -97,7 +97,7 @@ export default function Newsletter() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-bold text-white transition-all duration-200 hover:bg-brand-dark active:scale-[0.97] sm:px-5"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[12px] font-bold text-on-brand transition-all duration-200 hover:bg-brand-dark active:scale-[0.97] sm:px-5"
                 >
                   Subscribe
                   <Send className="size-3.5" aria-hidden="true" />

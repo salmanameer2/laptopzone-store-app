@@ -50,7 +50,7 @@ import {
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-subtle";
+  "rounded-2xl border border-line bg-card p-5 shadow-subtle";
 
 const MAX_STOCK = 10000000;
 
@@ -263,7 +263,7 @@ function StockAdjustModal({ item, onClose, onSubmit }) {
             type="submit"
             form="stock-adjust-form"
             disabled={saving}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-brand px-4 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55"
           >
             {saving && (
               <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -284,7 +284,7 @@ function StockAdjustModal({ item, onClose, onSubmit }) {
             src={item.product.image || "/images/hero-laptop.jpg"}
             onError={handleImageError()}
             alt=""
-            className="size-12 shrink-0 rounded-[10px] border border-line bg-white object-cover"
+            className="size-12 shrink-0 rounded-[10px] border border-line bg-card object-cover"
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12.5px] font-bold text-ink">
@@ -322,7 +322,7 @@ function StockAdjustModal({ item, onClose, onSubmit }) {
                 className={`h-10 rounded-xl border text-[11.5px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55 ${
                   active
                     ? "border-brand bg-brand-light text-brand shadow-[inset_0_0_0_1px_var(--color-brand)]"
-                    : "border-line bg-white text-ink-600 hover:border-ink/20"
+                    : "border-line bg-card text-ink-600 hover:border-ink/20"
                 }`}
               >
                 {option.label}
@@ -345,7 +345,7 @@ function StockAdjustModal({ item, onClose, onSubmit }) {
               onClick={() => changeAmount(String(Math.max(0, (isWhole ? parsed : 0) - 1)))}
               aria-label="Decrease quantity by 1"
               disabled={saving || mode !== "set" || !isWhole || parsed <= 0}
-              className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink-700 transition-colors hover:border-brand/30 hover:text-brand disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink-700 transition-colors hover:border-brand/30 hover:text-brand disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
@@ -369,7 +369,7 @@ function StockAdjustModal({ item, onClose, onSubmit }) {
               onClick={() => changeAmount(String((isWhole ? parsed : 0) + 1))}
               aria-label="Increase quantity by 1"
               disabled={saving || mode !== "set" || !isWhole || parsed < 0}
-              className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-white text-ink-700 transition-colors hover:border-brand/30 hover:text-brand disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-card text-ink-700 transition-colors hover:border-brand/30 hover:text-brand disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               <Plus className="size-4" aria-hidden="true" />
             </button>
@@ -812,7 +812,7 @@ export default function AdminInventory() {
             <button
               type="button"
               onClick={() => setSummaryTick((value) => value + 1)}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-rose-200 bg-card px-3 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
             >
               <RefreshCw className="size-3" aria-hidden="true" />
               Retry overview
@@ -1120,7 +1120,7 @@ export default function AdminInventory() {
                           type="button"
                           onClick={() => setAdjusting(item)}
                           aria-label={`Adjust stock for ${item.product.name} — ${STOCK_LEVEL_LABEL[level]}`}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:bg-brand-light hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:bg-brand-light hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           <PencilLine className="size-3.5" aria-hidden="true" />
                           Adjust stock

@@ -77,7 +77,7 @@ export default function ProductFilters({
   onClearAll,
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-subtle sm:p-5">
+    <div className="rounded-2xl border border-line bg-card p-4 shadow-subtle sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="inline-flex items-center gap-2 text-[13px] font-extrabold tracking-[-0.01em] text-ink">
           <SlidersHorizontal className="size-3.5 text-brand" aria-hidden="true" />
@@ -213,8 +213,8 @@ export default function ProductFilters({
             aria-hidden="true"
             className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors ${
               onSale
-                ? "border-brand bg-brand text-white"
-                : "border-ink-400/60 bg-white text-transparent"
+                ? "border-brand bg-brand text-on-brand"
+                : "border-ink-400/60 bg-card text-transparent"
             }`}
           >
             <Check className="size-3" strokeWidth={3} />
@@ -247,8 +247,8 @@ export default function ProductFilters({
             aria-hidden="true"
             className={`grid size-[18px] shrink-0 place-items-center rounded-[5px] border transition-colors ${
               inStock
-                ? "border-brand bg-brand text-white"
-                : "border-ink-400/60 bg-white text-transparent"
+                ? "border-brand bg-brand text-on-brand"
+                : "border-ink-400/60 bg-card text-transparent"
             }`}
           >
             <Check className="size-3" strokeWidth={3} />
@@ -261,7 +261,7 @@ export default function ProductFilters({
         <button
           type="button"
           onClick={onClearAll}
-          className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-[12px] font-bold text-ink-700 transition-colors hover:border-ink/20 hover:bg-white hover:text-ink"
+          className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-[12px] font-bold text-ink-700 transition-colors hover:border-ink/20 hover:bg-card hover:text-ink"
         >
           <RotateCcw className="size-3.5" aria-hidden="true" />
           Clear all filters

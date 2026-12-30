@@ -45,6 +45,12 @@
   --color-promo: #17191d;
   --color-newsletter: #26292f;
   --color-newsletter-dark: #121418;
+
+  /* Theme-aware surfaces (overridden under `.dark` below) */
+  --color-page: #ffffff; /* page canvas behind every section */
+  --color-card: #ffffff; /* cards, panels, inputs, overlays */
+  --color-on-brand: #ffffff; /* text/icons placed on solid brand fills */
+  --color-scrim: #1f2227; /* modal / overlay backdrops */
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #1da851;
   --color-success: #16a34a;
@@ -63,6 +69,123 @@
 /* ------------------------------------------------------------------
    Base
 ------------------------------------------------------------------- */
+/* ------------------------------------------------------------------
+   Dark theme
+   Toggled by adding `.dark` to <html> (see ThemeProvider / index.html).
+   Only the theme variables are overridden here, so every existing utility
+   (bg-card, bg-surface, text-ink, border-line, text-brand, …) adapts
+   automatically without duplicating dark: styles across components.
+------------------------------------------------------------------ */
+.dark {
+  color-scheme: dark;
+
+  /* Canvas & surfaces — near-black page, lighter charcoal cards */
+  --color-page: #0f1115;
+  --color-card: #1a1d23;
+  --color-surface: #131519;
+  --color-surface-2: #22262e;
+  --color-hero: #1e222a;
+  --color-hero-2: #252a33;
+  --color-line: #2d323b;
+
+  /* Text — soft white to muted grey */
+  --color-ink: #eef0f3;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #e3e7ec;
+  --color-ink-700: #cdd3db;
+  --color-ink-600: #aeb6c2;
+  --color-ink-500: #959eab;
+  --color-ink-400: #848d9a;
+
+  /* Brand — brighter bronze/amber accent for dark surfaces */
+  --color-brand: #c2a074;
+  --color-brand-dark: #d4b48a;
+  --color-brand-light: #2c2419;
+  --color-on-brand: #14161a;
+
+  /* Dark primary buttons: a slightly raised charcoal so they read on cards */
+  --color-dark: #2b323c;
+  --color-navy: #3a4350;
+
+  /* Supporting hues */
+  --color-violet-dark: #aab5c7;
+  --color-scrim: #000000;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+
+  /* Soft tinted status surfaces (Tailwind palette tokens reused in the UI) */
+  --color-amber-50: #2a2114;
+  --color-amber-100: #3a2c17;
+  --color-amber-600: #f0b24a;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-emerald-50: #11251d;
+  --color-emerald-100: #163327;
+  --color-emerald-700: #34d399;
+  --color-emerald-800: #6ee7b7;
+  --color-rose-50: #2a1519;
+  --color-rose-100: #3a1b21;
+  --color-rose-800: #fda4af;
+  --color-red-50: #2b1517;
+  --color-slate-100: #262b33;
+  --color-slate-600: #a8b3c4;
+  --color-slate-700: #cbd5e1;
+}
+
+/* Palette shades that are shared between text and borders: keep the text
+   bright and tone only the border/ring usage down for dark surfaces. */
+.dark .border-amber-200,
+.dark .hover\:border-amber-200:hover {
+  border-color: #5a4420;
+}
+.dark .border-amber-300,
+.dark .hover\:border-amber-300:hover {
+  border-color: #7a5c2a;
+}
+.dark .border-emerald-200,
+.dark .hover\:border-emerald-200:hover {
+  border-color: #1f5a44;
+}
+.dark .border-emerald-300,
+.dark .hover\:border-emerald-300:hover {
+  border-color: #2a7358;
+}
+.dark .border-rose-100 {
+  border-color: #4a2229;
+}
+.dark .border-rose-200,
+.dark .hover\:border-rose-200:hover {
+  border-color: #6b2a35;
+}
+.dark .border-rose-300,
+.dark .hover\:border-rose-300:hover {
+  border-color: #8a3543;
+}
+.dark .text-rose-600,
+.dark .hover\:text-rose-600:hover {
+  color: #fb7185;
+}
+.dark .text-rose-700 {
+  color: #fb7185;
+}
+.dark .text-violet {
+  color: #aab5c7;
+}
+
+/* Error text is brightened for dark surfaces, while solid danger fills
+   (discount badges) keep their original red so white labels stay readable. */
+.dark .text-danger,
+.dark .hover\:text-danger:hover {
+  color: #f87171;
+}
+
+/* Focus rings that use an offset: blend the gap into the dark surface
+   instead of showing the default white halo. Header/admin-login rings set
+   an explicit offset colour and are excluded. */
+.dark [class*="ring-offset-"]:not([class*="ring-offset-["]) {
+  --tw-ring-offset-color: var(--color-card);
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -70,7 +193,7 @@ html {
 
 body {
   margin: 0;
-  background-color: #ffffff;
+  background-color: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -80,7 +203,7 @@ body {
 
 ::selection {
   background: var(--color-brand);
-  color: #ffffff;
+  color: var(--color-on-brand);
 }
 
 button,
@@ -224,7 +347,7 @@ textarea {
   width: 100%;
   border-radius: 0.75rem;
   border: 1px solid var(--color-line);
-  background-color: #ffffff;
+  background-color: var(--color-card);
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.45;
@@ -421,7 +544,7 @@ textarea {
   width: 44px;
   height: 44px;
   border-radius: 9999px;
-  background: #ffffff;
+  background: var(--color-card);
   border: 1px solid var(--color-line);
   color: var(--color-ink-600);
   box-shadow: var(--shadow-soft);

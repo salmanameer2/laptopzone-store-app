@@ -14,6 +14,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import { PrivacyPolicy, TermsOfService } from "./pages/Policies";
+import useTheme from "./hooks/useTheme";
 
 /**
  * Admin pages are loaded lazily so their large chunks are only downloaded
@@ -51,6 +52,8 @@ function AdminRouteFallback() {
  *   ProtectedRoute and requires a real backend-confirmed admin session.
  */
 export default function App() {
+  const { isDark } = useTheme();
+
   return (
     <BrowserRouter>
       <Suspense fallback={<AdminRouteFallback />}>
@@ -97,7 +100,7 @@ export default function App() {
         closeOnClick
         pauseOnFocusLoss={false}
         draggable
-        theme="light"
+        theme={isDark ? "dark" : "light"}
       />
     </BrowserRouter>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Bell, ExternalLink, LogOut, Menu } from "lucide-react";
+import ThemeToggle from "../common/ThemeToggle";
 import useAdminMetaCounts from "../../hooks/useAdminMetaCounts";
 import useAuth from "../../hooks/useAuth";
 import { getAdminPageMeta, initialsOf } from "../../utils/admin";
@@ -31,7 +32,7 @@ export default function AdminHeader({ onOpenNav }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-card/90 backdrop-blur-md">
       <div className="flex h-[64px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -55,7 +56,7 @@ export default function AdminHeader({ onOpenNav }) {
           <Link
             to="/"
             title="View customer website"
-            className="hidden h-9 items-center gap-1.5 rounded-[10px] border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/30 hover:text-brand md:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-[10px] border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/30 hover:text-brand md:inline-flex"
           >
             <ExternalLink className="size-3.5" aria-hidden="true" />
             View Store
@@ -69,11 +70,13 @@ export default function AdminHeader({ onOpenNav }) {
           >
             <Bell className="size-[18px]" aria-hidden="true" />
             {newCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 grid min-w-[17px] place-items-center rounded-full bg-brand px-1 py-0.5 text-[9px] font-extrabold leading-none text-white ring-2 ring-white">
+              <span className="absolute right-1.5 top-1.5 grid min-w-[17px] place-items-center rounded-full bg-brand px-1 py-0.5 text-[9px] font-extrabold leading-none text-on-brand ring-2 ring-card">
                 {newCount > 99 ? "99+" : newCount}
               </span>
             )}
           </Link>
+
+          <ThemeToggle className="grid size-10 shrink-0 place-items-center rounded-xl text-ink-600 transition-colors hover:bg-surface hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" />
 
           <span
             className="mx-1 hidden h-7 w-px bg-line sm:block"
@@ -85,7 +88,7 @@ export default function AdminHeader({ onOpenNav }) {
             title="Admin profile"
             className="flex items-center gap-2.5 rounded-xl px-1 py-1 transition-colors hover:bg-surface"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[11.5px] font-extrabold text-white">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[11.5px] font-extrabold text-on-brand">
               {initialsOf(profile.name)}
             </span>
             <span className="hidden text-left md:block">

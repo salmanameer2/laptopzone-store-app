@@ -149,6 +149,20 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
     expect(accessory.specEntries).toEqual([
       { group: "Other", label: "Ports", value: "HDMI, USB-C, USB-A" },
     ]);
+    expect(accessory.specifications).toEqual({
+      accessoryType: "",
+      model: "",
+      compatibility: "",
+      connectionType: "",
+      color: "",
+      warranty: "",
+      material: "",
+      features: "",
+      additional: [{ label: "Ports", value: "HDMI, USB-C, USB-A" }],
+    });
+    expect(accessory.specifications).not.toHaveProperty("processor");
+    expect(accessory.processor).toBeUndefined();
+    expect(accessory.ram).toBeUndefined();
   });
 
   it("renders structured laptop specifications and ignores empty legacy fields", () => {
@@ -165,10 +179,19 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
         // Legacy values should not duplicate the structured storage/display.
         storage: "Legacy 1TB NVMe SSD",
         display: "Legacy 14-inch display",
+        // Stray accessory values must not leak into a laptop.
+        accessoryType: "Wireless Mouse",
+        model: "MX Master 3S",
+        material: "ABS plastic",
+        features: "Silent clicks",
         additional: [],
       },
     });
 
+    expect(laptop.specifications).not.toHaveProperty("accessoryType");
+    expect(laptop.specifications).not.toHaveProperty("material");
+    expect(laptop.accessoryType).toBeUndefined();
+    expect(laptop.material).toBeUndefined();
     expect(laptop.specEntries).toEqual([
       {
         group: "Processor",
@@ -225,12 +248,22 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
         compatibility: "Windows, macOS, Linux",
         connectionType: "Bluetooth 5.1 / USB-C",
         color: "Graphite",
+        material: "Recycled plastic",
+        features: "Silent clicks, 4000 DPI",
         warranty: "1 Year Official Warranty",
         additional: [{ label: "Battery", value: "70 days" }],
       },
     });
 
     expect(accessory.type).toBe("accessory");
+    expect(accessory.specifications).not.toHaveProperty("processor");
+    expect(accessory.specifications).not.toHaveProperty("ram");
+    expect(accessory.specifications.material).toBe("Recycled plastic");
+    expect(accessory.specifications.features).toBe("Silent clicks, 4000 DPI");
+    expect(accessory.processor).toBeUndefined();
+    expect(accessory.ram).toBeUndefined();
+    expect(accessory.material).toBe("Recycled plastic");
+    expect(accessory.features).toBe("Silent clicks, 4000 DPI");
     expect(accessory.specEntries).toEqual([
       { group: "Accessory", label: "Accessory type", value: "Wireless Mouse" },
       { group: "Accessory", label: "Model", value: "MX Master 3S" },
@@ -246,6 +279,16 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
       },
       { group: "Appearance", label: "Color", value: "Graphite" },
       {
+        group: "Appearance",
+        label: "Material",
+        value: "Recycled plastic",
+      },
+      {
+        group: "Features",
+        label: "Features",
+        value: "Silent clicks, 4000 DPI",
+      },
+      {
         group: "Warranty",
         label: "Warranty",
         value: "1 Year Official Warranty",
@@ -259,6 +302,8 @@ describe("normalizePublicProduct (Phase 7 promotions, badges, highlights, specs)
         "Windows, macOS, Linux",
         "Bluetooth 5.1 / USB-C",
         "Graphite",
+        "Recycled plastic",
+        "Silent clicks, 4000 DPI",
       ].join(" · "),
     );
     expect(
@@ -291,6 +336,61 @@ describe("normalizeAdminProduct", () => {
     expect(publicProduct.wholesalePrice).toBeUndefined();
     expect(publicProduct.featuredOrder).toBeUndefined();
     expect(publicProduct.saleStartDate).toBeUndefined();
+  });
+
+  it("keeps accessory admin specs accessory-only even with stray laptop data", () => {
+    const admin = normalizeAdminProduct({
+      ...baseRawProduct,
+      name: "Logitech MX Master 3S",
+      sku: "LZ-MX-3S",
+      type: "Accessory",
+      category: {
+        ...baseRawProduct.category,
+        id: "cat-accessories",
+        name: "Mice & Keyboards",
+        slug: "mice-keyboards",
+        type: "Accessory",
+      },
+      specifications: {
+        processor: "Stray laptop CPU",
+        ram: "16GB",
+        accessoryType: "Wireless Mouse",
+        model: "MX Master 3S",
+        material: "Recycled plastic",
+        features: "Silent clicks",
+        warranty: "1 Year Official Warranty",
+        additional: [],
+      },
+    });
+
+    expect(admin.type).toBe("accessory");
+    expect(admin.specifications).toEqual({
+      accessoryType: "Wireless Mouse",
+      model: "MX Master 3S",
+      compatibility: "",
+      connectionType: "",
+      color: "",
+      warranty: "1 Year Official Warranty",
+      material: "Recycled plastic",
+      features: "Silent clicks",
+      additional: [],
+    });
+    expect(admin.processor).toBeUndefined();
+    expect(admin.specEntries).toEqual([
+      { group: "Accessory", label: "Accessory type", value: "Wireless Mouse" },
+      { group: "Accessory", label: "Model", value: "MX Master 3S" },
+      {
+        group: "Appearance",
+        label: "Material",
+        value: "Recycled plastic",
+      },
+      { group: "Features", label: "Features", value: "Silent clicks" },
+      {
+        group: "Warranty",
+        label: "Warranty",
+        value: "1 Year Official Warranty",
+      },
+    ]);
   });
 });
 

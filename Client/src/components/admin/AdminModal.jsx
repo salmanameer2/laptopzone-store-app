@@ -43,7 +43,7 @@ export default function AdminModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-ink/50 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-scrim/50 p-3 backdrop-blur-sm sm:p-6"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -53,7 +53,7 @@ export default function AdminModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="admin-modal-title"
-        className={`animate-fade-up my-auto flex max-h-[calc(100vh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-hero sm:max-h-[calc(100vh-3rem)] ${
+        className={`animate-fade-up my-auto flex max-h-[calc(100vh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-hero sm:max-h-[calc(100vh-3rem)] ${
           SIZES[size] || SIZES.md
         }`}
       >

@@ -72,7 +72,7 @@ export default function BrandStrip() {
   return (
     <section
       aria-label="Shop by brand"
-      className="border-y border-line/80 bg-white"
+      className="border-y border-line/80 bg-card"
     >
       <div className="container-x flex flex-col gap-4 py-5 lg:flex-row lg:items-center lg:gap-6">
         {status === "loading" && (

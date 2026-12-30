@@ -9,7 +9,7 @@ export function TableWrap({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-line bg-white shadow-subtle ${className}`}
+      className={`overflow-hidden rounded-2xl border border-line bg-card shadow-subtle ${className}`}
     >
       <div className="overflow-x-auto">
         <table

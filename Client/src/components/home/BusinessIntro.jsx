@@ -85,7 +85,7 @@ export default function BusinessIntro() {
               href={business.mapUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-[12.5px] font-bold text-ink ring-1 ring-ink/5 transition-all duration-200 hover:border-brand/30 hover:text-brand active:scale-[0.98]"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-5 text-[12.5px] font-bold text-ink ring-1 ring-ink/5 transition-all duration-200 hover:border-brand/30 hover:text-brand active:scale-[0.98]"
             >
               <MapPin className="size-4 text-brand" aria-hidden="true" />
               Open in Google Maps
@@ -93,7 +93,7 @@ export default function BusinessIntro() {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8">
+        <div className="rounded-3xl border border-line bg-card p-6 shadow-card sm:p-8">
           <SectionHeading
             eyebrow="Brands We Carry"
             title="Quality Brands, Affordable Prices"

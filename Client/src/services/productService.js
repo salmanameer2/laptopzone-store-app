@@ -1,4 +1,7 @@
-import { SPEC_FIELD_KEYS } from "../utils/constants";
+import {
+  SPEC_FIELD_KEYS,
+  SPEC_FIELD_KEYS_BY_TYPE,
+} from "../utils/constants";
 import { apiRequest } from "./api";
 import {
   SORT_KEY_TO_API,
@@ -122,9 +125,16 @@ export function buildProductPayload(input = {}) {
   if ("specifications" in input) {
     const specs = input.specifications || {};
     const apiSpecs = {};
-    // Only forward keys supplied by the caller so partial updates keep any
-    // other category/legacy fields already stored on the product.
-    SPEC_FIELD_KEYS.forEach((key) => {
+    // When the product type is known only forward that type's specification
+    // keys; when it is not (a partial update) forward whichever supplied keys
+    // the caller chose so unrelated stored fields are never overwritten.
+    const allowedKeys =
+      "type" in input
+        ? SPEC_FIELD_KEYS_BY_TYPE[
+            toApiType(input.type) === "Accessory" ? "accessory" : "laptop"
+          ]
+        : SPEC_FIELD_KEYS;
+    allowedKeys.forEach((key) => {
       if (Object.prototype.hasOwnProperty.call(specs, key)) {
         apiSpecs[key] = specs[key] || "";
       }

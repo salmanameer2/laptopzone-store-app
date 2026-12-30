@@ -42,23 +42,23 @@ import { INQUIRY_STATUS_OPTIONS } from "../../utils/adminConfig";
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-subtle sm:p-6";
+  "rounded-2xl border border-line bg-card p-5 shadow-subtle sm:p-6";
 
 const STATUS_BUTTONS = {
   new: {
-    idle: "border-line bg-white text-ink-700 hover:border-brand/35 hover:bg-brand-light",
+    idle: "border-line bg-card text-ink-700 hover:border-brand/35 hover:bg-brand-light",
     active:
       "border-brand bg-brand-light text-brand shadow-[inset_0_0_0_1px_var(--color-brand)]",
     dot: "bg-brand",
   },
   in_progress: {
-    idle: "border-line bg-white text-ink-700 hover:border-amber-300 hover:bg-amber-50",
+    idle: "border-line bg-card text-ink-700 hover:border-amber-300 hover:bg-amber-50",
     active:
       "border-amber-400 bg-amber-50 text-amber-700 shadow-[inset_0_0_0_1px_var(--color-warning)]",
     dot: "bg-amber-400",
   },
   resolved: {
-    idle: "border-line bg-white text-ink-700 hover:border-emerald-300 hover:bg-emerald-50",
+    idle: "border-line bg-card text-ink-700 hover:border-emerald-300 hover:bg-emerald-50",
     active:
       "border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[inset_0_0_0_1px_var(--color-success)]",
     dot: "bg-emerald-500",
@@ -346,7 +346,7 @@ export default function AdminInquiryDetails() {
               type="button"
               onClick={handleReadToggle}
               disabled={readSaving}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-ink/15 bg-white px-5 text-[13px] font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-ink/15 bg-card px-5 text-[13px] font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55"
             >
               {readSaving ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -364,7 +364,7 @@ export default function AdminInquiryDetails() {
             <button
               type="button"
               onClick={() => setDeleteOpen(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-rose-200 bg-white px-5 text-[13px] font-semibold text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:pointer-events-none disabled:opacity-55"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-rose-200 bg-card px-5 text-[13px] font-semibold text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:pointer-events-none disabled:opacity-55"
             >
               <Trash2 className="size-4" aria-hidden="true" />
               Delete
@@ -389,7 +389,7 @@ export default function AdminInquiryDetails() {
           <section className={CARD} aria-labelledby="inquiry-message">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[13px] font-extrabold text-white">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand to-violet text-[13px] font-extrabold text-on-brand">
                   {initialsOf(inquiry.name)}
                 </span>
                 <div className="min-w-0">
@@ -550,7 +550,7 @@ export default function AdminInquiryDetails() {
 
             {!inquiry.productId ? (
               <div className="flex items-start gap-3 rounded-xl border border-dashed border-line bg-surface/50 px-4 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-ink-400 shadow-sm">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-ink-400 shadow-sm">
                   <MessageSquareText className="size-[18px]" aria-hidden="true" />
                 </span>
                 <div>
@@ -618,14 +618,14 @@ export default function AdminInquiryDetails() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Link
                       to={`/admin/products/edit/${relatedProduct.id}`}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                     >
                       <Package className="size-3.5" aria-hidden="true" />
                       Open product
                     </Link>
                     <Link
                       to="/admin/inventory"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                     >
                       Check inventory
                     </Link>
@@ -634,7 +634,7 @@ export default function AdminInquiryDetails() {
               </div>
             ) : (
               <div className="flex items-start gap-3 rounded-xl border border-dashed border-line bg-surface/50 px-4 py-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-ink-400 shadow-sm">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-ink-400 shadow-sm">
                   {relatedLoading ? (
                     <Loader2 className="size-[18px] animate-spin" aria-hidden="true" />
                   ) : (
@@ -658,7 +658,7 @@ export default function AdminInquiryDetails() {
                   <div className="mt-2.5">
                     <Link
                       to="/admin/inventory"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-card px-3 text-[11.5px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                     >
                       Check inventory
                     </Link>
@@ -811,7 +811,7 @@ export default function AdminInquiryDetails() {
                 type="button"
                 onClick={handleReadToggle}
                 disabled={readSaving}
-                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-[10px] border border-line bg-white text-[12px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55"
+                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-[10px] border border-line bg-card text-[12px] font-bold text-ink-700 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55"
               >
                 {readSaving ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />

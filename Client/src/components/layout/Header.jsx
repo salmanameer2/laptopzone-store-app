@@ -5,6 +5,7 @@ import { FaWhatsapp } from "react-icons/fa6";
 import Logo from "../common/Logo";
 import SearchOverlay from "./SearchOverlay";
 import MobileMenu from "./MobileMenu";
+import ThemeToggle from "../common/ThemeToggle";
 import { NAV_LINKS } from "../../utils/constants";
 import { isNavLinkActive } from "../../utils/navigation";
 import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from "../../utils/format";
@@ -126,6 +127,8 @@ export default function Header() {
             >
               <Search className="size-[19px]" aria-hidden="true" />
             </button>
+
+            <ThemeToggle className={ICON_BUTTON} />
 
             <a
               href={buildWhatsAppUrl(WHATSAPP_MESSAGES.general)}

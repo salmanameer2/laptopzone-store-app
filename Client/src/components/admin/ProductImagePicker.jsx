@@ -60,7 +60,7 @@ function sourceBadge(image, isPersisted) {
   }
   return {
     label: "Image URL",
-    className: "bg-white/90 text-ink-700 ring-1 ring-line",
+    className: "bg-card/90 text-ink-700 ring-1 ring-line",
   };
 }
 
@@ -464,7 +464,7 @@ export default function ProductImagePicker({
               : "border-ink/15 bg-surface/60 hover:border-brand/40 hover:bg-brand-light/50"
         }`}
       >
-        <span className="grid size-9 place-items-center rounded-xl bg-white text-brand shadow-sm">
+        <span className="grid size-9 place-items-center rounded-xl bg-card text-brand shadow-sm">
           {isUploading ? (
             <Loader2 className="size-[17px] animate-spin" aria-hidden="true" />
           ) : (
@@ -534,7 +534,7 @@ export default function ProductImagePicker({
       )}
 
       {images.length === 0 && pending.length === 0 ? (
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-white/70 px-3 py-2.5 text-[11.5px] text-ink-500">
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-card/70 px-3 py-2.5 text-[11.5px] text-ink-500">
           <ImagePlus className="size-4 shrink-0 text-ink-400" aria-hidden="true" />
           <span>
             No images selected yet. Upload files, choose bundled images, or add
@@ -562,7 +562,7 @@ export default function ProductImagePicker({
                   />
                 </div>
                 {index === 0 && (
-                  <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-white">
+                  <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wide text-on-brand">
                     Main
                   </span>
                 )}
@@ -576,7 +576,7 @@ export default function ProductImagePicker({
                   onClick={() => removeImage(index)}
                   disabled={isUploading}
                   aria-label={`Remove image ${index + 1}`}
-                  className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-ink-600 shadow-sm transition-colors hover:bg-rose-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:pointer-events-none disabled:opacity-40"
+                  className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-card/95 text-ink-600 shadow-sm transition-colors hover:bg-rose-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:pointer-events-none disabled:opacity-40"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </button>
@@ -587,7 +587,7 @@ export default function ProductImagePicker({
                     disabled={isUploading || index === 0}
                     aria-label={`Move image ${index + 1} earlier`}
                     title="Move earlier"
-                    className="grid size-6 place-items-center rounded-full bg-white/95 text-ink-600 shadow-sm transition-colors hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-35"
+                    className="grid size-6 place-items-center rounded-full bg-card/95 text-ink-600 shadow-sm transition-colors hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <RotateCcw className="size-3" aria-hidden="true" />
                   </button>
@@ -597,7 +597,7 @@ export default function ProductImagePicker({
                     disabled={isUploading || index === images.length - 1}
                     aria-label={`Move image ${index + 1} later`}
                     title="Move later"
-                    className="grid size-6 place-items-center rounded-full bg-white/95 text-ink-600 shadow-sm transition-colors hover:bg-brand hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-35"
+                    className="grid size-6 place-items-center rounded-full bg-card/95 text-ink-600 shadow-sm transition-colors hover:bg-brand hover:text-on-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-35"
                   >
                     <RotateCw className="size-3" aria-hidden="true" />
                   </button>
@@ -669,7 +669,7 @@ export default function ProductImagePicker({
                 </p>
               )}
 
-              <div className="flex items-center justify-between gap-1.5 border-t border-line bg-white px-2 py-1.5">
+              <div className="flex items-center justify-between gap-1.5 border-t border-line bg-card px-2 py-1.5">
                 <span className="flex min-w-0 items-center gap-1 text-[10px] font-bold text-ink-500">
                   {item.status === "failed" ? (
                     <AlertCircle className="size-3 shrink-0 text-rose-500" aria-hidden="true" />
@@ -713,7 +713,7 @@ export default function ProductImagePicker({
                         ? "Cancel upload"
                         : "Discard upload"
                     }
-                    className="grid size-6 place-items-center rounded-md border border-line bg-white text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                    className="grid size-6 place-items-center rounded-md border border-line bg-card text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                   >
                     {item.status === "uploading" ? (
                       <X className="size-3" aria-hidden="true" />
@@ -751,7 +751,7 @@ export default function ProductImagePicker({
           <button
             type="button"
             onClick={() => setPickerOpen(false)}
-            className="inline-flex h-9 items-center justify-center rounded-[10px] bg-brand px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
+            className="inline-flex h-9 items-center justify-center rounded-[10px] bg-brand px-4 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2"
           >
             Done ({images.length} selected)
           </button>
@@ -843,11 +843,11 @@ export default function ProductImagePicker({
                       className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                     />
                   </span>
-                  <span className="block truncate bg-white px-2.5 py-2 text-[11px] font-bold text-ink-700">
+                  <span className="block truncate bg-card px-2.5 py-2 text-[11px] font-bold text-ink-700">
                     {image.label}
                   </span>
                   {selected && (
-                    <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-brand text-[10px] font-extrabold text-white ring-2 ring-white">
+                    <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-brand text-[10px] font-extrabold text-on-brand ring-2 ring-white">
                       <CheckCircle2 className="size-3.5" aria-hidden="true" />
                     </span>
                   )}

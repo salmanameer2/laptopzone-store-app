@@ -101,7 +101,7 @@ export default function FeaturedProducts() {
               className={`h-9 shrink-0 rounded-full px-4 text-[11.5px] font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 ${
                 active
                   ? "bg-dark text-white shadow-cta"
-                  : "border border-line bg-white text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
+                  : "border border-line bg-card text-ink-600 hover:border-brand/25 hover:bg-brand-light hover:text-brand"
               }`}
             >
               {tab.label}
@@ -122,7 +122,7 @@ export default function FeaturedProducts() {
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse rounded-2xl border border-line bg-white p-3"
+              className="animate-pulse rounded-2xl border border-line bg-card p-3"
             >
               <div className="aspect-[5/4] rounded-xl bg-surface" />
               <div className="mt-3 h-2.5 w-1/3 rounded-full bg-surface" />
@@ -150,7 +150,7 @@ export default function FeaturedProducts() {
             <button
               type="button"
               onClick={retry}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-4 text-xs font-bold text-ink transition-colors hover:border-brand/30 hover:text-brand"
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
               Try again
@@ -161,7 +161,7 @@ export default function FeaturedProducts() {
 
       {status === "success" && picks.length === 0 && (
         <div className="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-white text-ink-400 shadow-soft">
+          <span className="grid size-12 place-items-center rounded-full bg-card text-ink-400 shadow-soft">
             <PackageSearch className="size-5" aria-hidden="true" />
           </span>
           <p className="mt-3 text-sm font-bold text-ink">

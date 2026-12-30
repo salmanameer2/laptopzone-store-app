@@ -77,7 +77,7 @@ const INITIAL_FILTERS = {
 };
 
 const CARD =
-  "rounded-2xl border border-line bg-white shadow-subtle";
+  "rounded-2xl border border-line bg-card shadow-subtle";
 
 /**
  * Product management: server-side search, filters, sorting and pagination.
@@ -680,7 +680,7 @@ export default function AdminProducts() {
                           className={`grid size-8 place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 disabled:opacity-50 ${
                             product.featured
                               ? "border-amber-300 bg-amber-50 text-amber-600 hover:bg-amber-100"
-                              : "border-line bg-white text-ink-500 hover:border-amber-300 hover:text-amber-600"
+                              : "border-line bg-card text-ink-500 hover:border-amber-300 hover:text-amber-600"
                           }`}
                         >
                           {featuredSavingId === product.id ? (
@@ -701,7 +701,7 @@ export default function AdminProducts() {
                           to={`/admin/products/edit/${product.id}`}
                           aria-label={`Edit ${product.name}`}
                           title="Edit product"
-                          className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="grid size-8 place-items-center rounded-lg border border-line bg-card text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           <Pencil className="size-3.5" aria-hidden="true" />
                         </Link>
@@ -710,7 +710,7 @@ export default function AdminProducts() {
                           onClick={() => setPendingDelete(product)}
                           aria-label={`Delete ${product.name}`}
                           title="Delete product"
-                          className="grid size-8 place-items-center rounded-lg border border-line bg-white text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                          className="grid size-8 place-items-center rounded-lg border border-line bg-card text-ink-600 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                         >
                           <Trash2 className="size-3.5" aria-hidden="true" />
                         </button>

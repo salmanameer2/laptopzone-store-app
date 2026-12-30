@@ -58,7 +58,7 @@ export default function Footer() {
   const popularCategories = categories.slice(0, 6);
 
   return (
-    <footer className="border-t border-line bg-linear-to-b from-surface to-white">
+    <footer className="border-t border-line bg-linear-to-b from-surface to-page">
       <div className="container-x pb-6 pt-12 sm:pt-14">
         <div className="flex items-start gap-6">
           <div className="grid min-w-0 flex-1 gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-12">

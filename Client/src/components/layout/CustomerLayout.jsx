@@ -9,7 +9,7 @@ import ScrollToTop from "./ScrollToTop";
  */
 export default function CustomerLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-page">
       <ScrollToTop />
 
       <a

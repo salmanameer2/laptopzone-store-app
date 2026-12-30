@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Logo from "../../components/common/Logo";
+import ThemeToggle from "../../components/common/ThemeToggle";
 import Notice from "../../components/admin/Notice";
 import usePageTitle from "../../hooks/usePageTitle";
 import useAuth from "../../hooks/useAuth";
@@ -120,9 +121,10 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+    <div className="relative min-h-screen bg-page lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+      <ThemeToggle className="absolute right-4 top-4 z-30 grid size-10 place-items-center rounded-full border border-line bg-card text-ink-600 shadow-soft transition-colors hover:border-brand/30 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:right-6 sm:top-6" />
       {/* Brand panel */}
-      <aside className="relative isolate flex overflow-hidden bg-linear-to-br from-graphite via-navy to-dark px-6 py-8 text-white sm:px-10 lg:min-h-screen lg:flex-col lg:justify-between lg:px-12 lg:py-10">
+      <aside className="relative isolate flex overflow-hidden bg-linear-to-br from-[#1d1f24] via-[#24272c] to-[#14161a] px-6 py-8 text-white sm:px-10 lg:min-h-screen lg:flex-col lg:justify-between lg:px-12 lg:py-10">
         <div
           className="pointer-events-none absolute -right-24 top-10 -z-10 size-80 rounded-full bg-brand/30 blur-3xl"
           aria-hidden="true"
@@ -142,7 +144,7 @@ export default function AdminLogin() {
             </span>
             <p className="mt-5 max-w-md text-[30px] font-extrabold leading-[1.12] tracking-[-0.035em] sm:text-[36px]">
               Run your store,{" "}
-              <span className="bg-linear-to-r from-champagne to-brand-light bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-champagne to-[#f1ede7] bg-clip-text text-transparent">
                 minus the clutter.
               </span>
             </p>
@@ -193,7 +195,7 @@ export default function AdminLogin() {
           </p>
 
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-line bg-surface/70 p-3.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white text-brand shadow-soft">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-card text-brand shadow-soft">
               <ShieldCheck className="size-4" aria-hidden="true" />
             </span>
             <div>
@@ -325,7 +327,7 @@ export default function AdminLogin() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[13.5px] font-bold text-white shadow-cta-brand transition-all duration-200 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-brand text-[13.5px] font-bold text-on-brand shadow-cta-brand transition-all duration-200 hover:bg-brand-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
             >
               {submitting ? "Signing in…" : "Sign in to Dashboard"}
               {!submitting && (

@@ -35,7 +35,7 @@ import { CHART_COLORS, formatPKRShort } from "../../utils/adminConfig";
 import { formatPKR } from "../../utils/format";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-subtle";
+  "rounded-2xl border border-line bg-card p-5 shadow-subtle";
 
 const INQUIRY_TYPE_COLORS = {
   product: CHART_COLORS.brand,
@@ -595,7 +595,7 @@ export default function AdminDashboard() {
                       onError={handleImageError()}
                       alt=""
                       loading="lazy"
-                      className="size-9 shrink-0 rounded-lg border border-line bg-white object-cover"
+                      className="size-9 shrink-0 rounded-lg border border-line bg-card object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12px] font-bold text-ink">
@@ -610,7 +610,7 @@ export default function AdminDashboard() {
                     <Link
                       to="/admin/inventory"
                       aria-label={`Adjust stock for ${item.product.name || "product"}`}
-                      className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink-500 transition-colors hover:border-brand/30 hover:text-brand"
+                      className="grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-card text-ink-500 transition-colors hover:border-brand/30 hover:text-brand"
                     >
                       <Boxes className="size-3.5" aria-hidden="true" />
                     </Link>

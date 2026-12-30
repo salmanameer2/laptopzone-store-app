@@ -53,7 +53,7 @@ import { formatPKR } from "../../utils/format";
 import { computePromotionState } from "../../utils/promotions";
 
 const CARD =
-  "rounded-2xl border border-line bg-white p-5 shadow-subtle sm:p-6";
+  "rounded-2xl border border-line bg-card p-5 shadow-subtle sm:p-6";
 
 const MAX_STOCK = 10000000;
 const MAX_ADDITIONAL_SPECS = 30;
@@ -72,6 +72,36 @@ const ACCESSORY_HIGHLIGHT_SUGGESTIONS = [
   "Universal compatibility",
 ];
 
+// Type-specific copy keeps laptop fields/templates completely out of the
+// accessory workflow (and vice versa).
+const TYPE_COPY = {
+  laptop: {
+    namePlaceholder: "e.g. Lenovo ThinkPad T14 Gen 2",
+    skuPlaceholder: "e.g. LZ-LP-021",
+    brandPlaceholder: "e.g. Lenovo, Dell, HP, Apple",
+    shortDescriptionPlaceholder: 'e.g. 14" FHD | Core i7 | 16GB | 512GB SSD',
+    shortDescriptionHint: "One line for cards and listings (key specs)",
+    descriptionPlaceholder:
+      "Describe the laptop's performance, processor, memory, storage, display, graphics and the work, study or gaming it suits…",
+    descriptionHint:
+      "Shown on the product page — cover performance, processor, memory, storage, display, graphics and usage",
+    pricePlaceholder: "e.g. 189000",
+  },
+  accessory: {
+    namePlaceholder: "e.g. Logitech MX Master 3S",
+    skuPlaceholder: "e.g. LZ-ACC-021",
+    brandPlaceholder: "e.g. Logitech, Anker, Dell",
+    shortDescriptionPlaceholder:
+      "e.g. Wireless mouse with silent clicks and 70-day battery",
+    shortDescriptionHint: "One line for cards and listings (purpose and features)",
+    descriptionPlaceholder:
+      "Describe the accessory's purpose, key features, compatibility, connectivity, build quality and everyday use…",
+    descriptionHint:
+      "Shown on the product page — cover purpose, features, compatibility, connectivity, build quality and usage",
+    pricePlaceholder: "e.g. 8500",
+  },
+};
+
 const LAPTOP_SPEC_FIELDS = LAPTOP_SPEC_GROUPS.flatMap((group) =>
   group.fields.map((field) => ({ ...field, group: group.group })),
 );
@@ -80,8 +110,11 @@ const ACCESSORY_SPEC_FIELDS = ACCESSORY_SPEC_GROUPS.flatMap((group) =>
 );
 const WIDE_SPEC_KEYS = new Set([
   "screenSize",
+  "connectivity",
+  "battery",
   "compatibility",
   "connectionType",
+  "features",
   "warranty",
 ]);
 
@@ -129,11 +162,15 @@ const FIELD_IDS = {
   graphics: "spec-graphics",
   screenSize: "spec-screenSize",
   operatingSystem: "spec-operatingSystem",
+  connectivity: "spec-connectivity",
+  battery: "spec-battery",
   accessoryType: "spec-accessoryType",
   model: "spec-model",
   compatibility: "spec-compatibility",
   connectionType: "spec-connectionType",
   color: "spec-color",
+  material: "spec-material",
+  features: "spec-features",
   warranty: "spec-warranty",
   price: "product-price",
   salePrice: "product-sale-price",
@@ -165,11 +202,15 @@ const FOCUS_ORDER = [
   "graphics",
   "screenSize",
   "operatingSystem",
+  "connectivity",
+  "battery",
   "accessoryType",
   "model",
   "compatibility",
   "connectionType",
   "color",
+  "material",
+  "features",
   "warranty",
   "additional",
   "price",
@@ -225,6 +266,8 @@ function toFormValues(product) {
     connectionType: specs.connectionType || "",
     color: specs.color || "",
     warranty: specs.warranty || "",
+    material: specs.material || "",
+    features: specs.features || "",
     // Legacy fields remain in state for backwards-compatible records.
     storage: specs.storage || "",
     display: specs.display || "",
@@ -300,6 +343,8 @@ const ERROR_MATCHERS = [
   [/Specifications compatibility/i, "compatibility"],
   [/Specifications connectionType/i, "connectionType"],
   [/Specifications color/i, "color"],
+  [/Specifications material/i, "material"],
+  [/Specifications features/i, "features"],
   [/Specifications warranty/i, "warranty"],
   [/Additional specification|Specifications additional/i, "additional"],
   [/^Retail price/i, "price"],
@@ -365,6 +410,7 @@ function ProductForm({
   // to accessory fields immediately; the type toggle resets mismatched picks.
   const categoryOptions = categories;
   const isLaptop = values.type !== "accessory";
+  const copy = isLaptop ? TYPE_COPY.laptop : TYPE_COPY.accessory;
   const activeSpecFields = isLaptop
     ? LAPTOP_SPEC_FIELDS
     : ACCESSORY_SPEC_FIELDS;
@@ -754,9 +800,17 @@ function ProductForm({
       isPrimary: index === 0,
     }));
 
+    // When an existing product changes type, only send the new type's fields
+    // that the admin actually filled in. Blank fields are omitted so the
+    // backend preserves any unrelated stored data instead of overwriting it
+    // with empty strings. Same-type edits still send every active field so
+    // fields can be cleared normally.
+    const typeChanged = isEdit && values.type !== product?.type;
     const specifications = {};
     activeSpecFields.forEach(({ key }) => {
-      specifications[key] = String(values[key] || "").trim();
+      const value = String(values[key] || "").trim();
+      if (typeChanged && !value) return;
+      specifications[key] = value;
     });
     specifications.additional = values.additional
       .filter((row) => row.label.trim() && row.value.trim())
@@ -894,7 +948,7 @@ function ProductForm({
                   type="text"
                   value={values.name}
                   onChange={(event) => setField("name", event.target.value)}
-                  placeholder="e.g. Lenovo ThinkPad T14 Gen 2"
+                  placeholder={copy.namePlaceholder}
                   maxLength={160}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? "product-name-error" : undefined}
@@ -916,7 +970,7 @@ function ProductForm({
                   onChange={(event) =>
                     setField("sku", event.target.value.toUpperCase())
                   }
-                  placeholder="e.g. LZ-LP-021"
+                  placeholder={copy.skuPlaceholder}
                   maxLength={40}
                   aria-invalid={Boolean(errors.sku)}
                   aria-describedby={errors.sku ? "product-sku-error" : undefined}
@@ -935,7 +989,7 @@ function ProductForm({
                   type="text"
                   value={values.brand}
                   onChange={(event) => setField("brand", event.target.value)}
-                  placeholder="e.g. Lenovo, Dell, HP, Apple"
+                  placeholder={copy.brandPlaceholder}
                   maxLength={80}
                   aria-invalid={Boolean(errors.brand)}
                   aria-describedby={errors.brand ? "product-brand-error" : undefined}
@@ -961,7 +1015,7 @@ function ProductForm({
                         className={`h-[42px] rounded-xl border text-[12.5px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
                           active
                             ? "border-brand bg-brand-light text-brand shadow-[inset_0_0_0_1px_var(--color-brand)]"
-                            : "border-line bg-white text-ink-600 hover:border-ink/20"
+                            : "border-line bg-card text-ink-600 hover:border-ink/20"
                         }`}
                       >
                         {option.label}
@@ -1034,7 +1088,7 @@ function ProductForm({
                 htmlFor="product-short"
                 optional
                 error={errors.shortDescription}
-                hint={`One line for cards and listings (${values.shortDescription.trim().length}/300).`}
+                hint={`${copy.shortDescriptionHint} (${values.shortDescription.trim().length}/300).`}
               >
                 <input
                   id="product-short"
@@ -1043,7 +1097,7 @@ function ProductForm({
                   onChange={(event) =>
                     setField("shortDescription", event.target.value)
                   }
-                  placeholder='e.g. 14" FHD | Core i7 | 16GB | 512GB SSD'
+                  placeholder={copy.shortDescriptionPlaceholder}
                   maxLength={300}
                   aria-invalid={Boolean(errors.shortDescription)}
                   aria-describedby={
@@ -1058,14 +1112,14 @@ function ProductForm({
                 htmlFor="product-description"
                 optional
                 error={errors.description}
-                hint={`Shown on the product page (${values.description.trim().length}/5000).`}
+                hint={`${copy.descriptionHint} (${values.description.trim().length}/5000).`}
               >
                 <textarea
                   id="product-description"
                   rows={5}
                   value={values.description}
                   onChange={(event) => setField("description", event.target.value)}
-                  placeholder="Describe the product, who it is for and what makes it a good buy…"
+                  placeholder={copy.descriptionPlaceholder}
                   maxLength={5000}
                   aria-invalid={Boolean(errors.description)}
                   aria-describedby={
@@ -1202,7 +1256,7 @@ function ProductForm({
                         type="button"
                         onClick={() => removeAdditionalRow(index)}
                         aria-label={`Remove additional specification ${index + 1}`}
-                        className="grid size-9 place-items-center justify-self-end rounded-lg border border-line bg-white text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                        className="grid size-9 place-items-center justify-self-end rounded-lg border border-line bg-card text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -1261,15 +1315,15 @@ function ProductForm({
                       className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-45 ${
                         active
                           ? "border-brand bg-brand-light text-brand shadow-[inset_0_0_0_1px_var(--color-brand)]"
-                          : "border-line bg-white text-ink-600 hover:border-ink/25"
+                          : "border-line bg-card text-ink-600 hover:border-ink/25"
                       }`}
                     >
                       <span
                         aria-hidden="true"
                         className={`grid size-4 place-items-center rounded-full border ${
                           active
-                            ? "border-brand bg-brand text-white"
-                            : "border-ink-400/60 bg-white text-transparent"
+                            ? "border-brand bg-brand text-on-brand"
+                            : "border-ink-400/60 bg-card text-transparent"
                         }`}
                       >
                         <Check className="size-2.5" strokeWidth={3} />
@@ -1330,7 +1384,7 @@ function ProductForm({
                           values.highlights.length >= MAX_PRODUCT_HIGHLIGHTS
                         }
                         onClick={() => addHighlight(suggestion)}
-                        className="rounded-full border border-line bg-white px-2.5 py-1 text-[10.5px] font-bold text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-40"
+                        className="rounded-full border border-line bg-card px-2.5 py-1 text-[10.5px] font-bold text-ink-600 transition-colors hover:border-brand/35 hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-40"
                       >
                         {added ? `✓ ${suggestion}` : `+ ${suggestion}`}
                       </button>
@@ -1372,7 +1426,7 @@ function ProductForm({
                         type="button"
                         onClick={() => removeHighlight(index)}
                         aria-label={`Remove highlight ${index + 1}`}
-                        className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+                        className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-ink-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -1435,7 +1489,7 @@ function ProductForm({
                   step="100"
                   value={values.price}
                   onChange={(event) => setField("price", event.target.value)}
-                  placeholder="e.g. 189000"
+                  placeholder={copy.pricePlaceholder}
                   aria-invalid={Boolean(errors.price)}
                   aria-describedby={errors.price ? "product-price-error" : undefined}
                   className={inputClass("price")}
@@ -1822,7 +1876,7 @@ function ProductForm({
             </Button>
             <Link
               to="/admin/products"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-ink/15 bg-white text-[13px] font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-ink/15 bg-card text-[13px] font-semibold text-ink transition-colors hover:border-ink/35 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               <X className="size-4" aria-hidden="true" />
               Cancel

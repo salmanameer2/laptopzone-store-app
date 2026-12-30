@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 const VARIANTS = {
   primary:
     "bg-dark text-white shadow-cta hover:bg-navy active:bg-dark",
-  blue: "bg-brand text-white shadow-cta-brand hover:bg-brand-dark",
+  blue: "bg-brand text-on-brand shadow-cta-brand hover:bg-brand-dark",
   outline:
-    "border border-ink/15 bg-white text-ink hover:border-ink/35 hover:bg-surface",
-  white: "bg-white text-ink shadow-soft hover:bg-white/90",
+    "border border-ink/15 bg-card text-ink hover:border-ink/35 hover:bg-surface",
+  white: "bg-card text-ink shadow-soft hover:bg-card/90",
   ghost: "text-ink hover:bg-surface hover:text-brand",
   whatsapp:
     "bg-whatsapp-dark text-white shadow-[0_10px_24px_-12px_rgba(29,168,81,0.8)] hover:bg-[#178c43]",

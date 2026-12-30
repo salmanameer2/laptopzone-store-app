@@ -43,10 +43,10 @@ export default function PromoBanners() {
             <div className="mt-5">
               <Link
                 to="/products?category=gaming-laptops"
-                className="group/btn inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-4 pr-1.5 text-[11.5px] font-bold text-ink shadow-soft transition-all duration-200 hover:bg-hero active:scale-[0.98]"
+                className="group/btn inline-flex h-10 items-center gap-1.5 rounded-full bg-card pl-4 pr-1.5 text-[11.5px] font-bold text-ink shadow-soft transition-all duration-200 hover:bg-hero active:scale-[0.98]"
               >
                 Explore Gaming Laptops
-                <span className="grid size-7 place-items-center rounded-full bg-ink text-white transition-transform duration-200 group-hover/btn:translate-x-0.5">
+                <span className="grid size-7 place-items-center rounded-full bg-dark text-white transition-transform duration-200 group-hover/btn:translate-x-0.5">
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </span>
               </Link>
@@ -85,10 +85,10 @@ export default function PromoBanners() {
             <div className="mt-5">
               <Link
                 to="/products?category=thin-light-laptops"
-                className="group/btn inline-flex h-10 items-center gap-1.5 rounded-full bg-white pl-4 pr-1.5 text-[11.5px] font-bold text-ink shadow-soft ring-1 ring-ink/5 transition-all duration-200 hover:bg-ink hover:text-white active:scale-[0.98]"
+                className="group/btn inline-flex h-10 items-center gap-1.5 rounded-full bg-card pl-4 pr-1.5 text-[11.5px] font-bold text-ink shadow-soft ring-1 ring-ink/5 transition-all duration-200 hover:bg-dark hover:text-white active:scale-[0.98]"
               >
                 Explore Thin &amp; Light
-                <span className="grid size-7 place-items-center rounded-full bg-ink text-white transition-colors duration-200 group-hover/btn:bg-brand">
+                <span className="grid size-7 place-items-center rounded-full bg-dark text-white transition-colors duration-200 group-hover/btn:bg-brand group-hover/btn:text-on-brand">
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </span>
               </Link>

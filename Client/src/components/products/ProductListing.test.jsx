@@ -137,4 +137,49 @@ describe("ProductListing effective-price filtering and sorting", () => {
       );
     });
   });
+
+  it("shows accessory-only data when browsing accessories with a search", async () => {
+    fetchPublicProducts.mockImplementation(async (params = {}) => ({
+      items: [
+        listingProduct({
+          name: "Logitech MX Master 3S",
+          slug: "logitech-mx-master-3s",
+          brand: "Logitech",
+          type: "Accessory",
+          specifications: {
+            accessoryType: "Wireless Mouse",
+            model: "MX Master 3S",
+            connectionType: "Bluetooth 5.1 / USB-C",
+            material: "Recycled plastic",
+            // Stray laptop fields must not leak into an accessory card.
+            processor: "Stray Laptop CPU",
+            ram: "16GB DDR5",
+          },
+        }),
+      ],
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 9,
+        total: 1,
+        totalPages: 1,
+      },
+    }));
+
+    renderListing("/products?type=accessory&q=mouse");
+
+    expect(await screen.findByText("Logitech MX Master 3S")).toBeTruthy();
+    await waitFor(() => {
+      expect(fetchPublicProducts).toHaveBeenCalledWith(
+        expect.objectContaining({ search: "mouse", type: "accessory" }),
+      );
+    });
+
+    const cardText = screen.getByText("Logitech MX Master 3S").closest("article")
+      .textContent;
+    expect(cardText).toContain("Wireless Mouse");
+    expect(cardText).toContain("Bluetooth 5.1 / USB-C");
+    expect(cardText).toContain("Recycled plastic");
+    expect(cardText).not.toContain("Stray Laptop CPU");
+    expect(cardText).not.toContain("16GB DDR5");
+  });
 });

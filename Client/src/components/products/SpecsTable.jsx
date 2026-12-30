@@ -35,7 +35,7 @@ export default function SpecsTable({ entries, specifications = {} }) {
   });
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-line bg-card">
       <table className="w-full min-w-[300px] border-collapse text-left">
         <caption className="sr-only">Technical specifications</caption>
         <tbody className="divide-y divide-line">
